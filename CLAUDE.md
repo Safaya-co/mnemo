@@ -16,7 +16,9 @@ Cible MVP : étudiants PASS/médecine en France.
 - **Stockage fichiers** : Cloudflare R2
 - **Auth** : Supabase Auth (email + Google SSO + Apple SSO)
 - **Analytics** : PostHog
-- **Déploiement** : Vercel (web) + EAS Build (mobile)
+- **Déploiement web** : Docker (image standalone Next.js) — déployable sur Vercel, Railway, Fly.io, VPS ou tout hébergeur Docker
+- **Déploiement mobile** : EAS Build (Expo Application Services)
+- **Container** : `apps/web/Dockerfile` multi-stage (deps → builder → runner), `docker-compose.yml` à la racine
 
 ## Architecture
 

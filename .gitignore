@@ -53,6 +53,9 @@ coverage
 # TypeScript build info
 *.tsbuildinfo
 
+# Docker
+.env
+
 # Docs — les .docx sont versionnés, les fichiers temporaires non
 docs/~$*.docx
 docs/~$*.xlsx

@@ -1,0 +1,38 @@
+{
+  "name": "@mnemo/mobile",
+  "version": "0.0.1",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "dev": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint app components hooks"
+  },
+  "dependencies": {
+    "@mnemo/shared": "workspace:*",
+    "expo": "~52.0.46",
+    "expo-router": "~4.0.20",
+    "expo-status-bar": "~2.0.1",
+    "expo-haptics": "~14.0.1",
+    "react": "18.3.1",
+    "react-native": "0.76.9",
+    "react-native-reanimated": "~3.16.7",
+    "react-native-gesture-handler": "~2.20.2",
+    "react-native-safe-area-context": "4.12.0",
+    "react-native-screens": "~4.4.0",
+    "nativewind": "^4.1.23",
+    "tailwindcss": "^3.4.17",
+    "react-native-mmkv": "^3.2.0",
+    "@supabase/supabase-js": "^2.49.4",
+    "zustand": "^5.0.3",
+    "@tanstack/react-query": "^5.74.4"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@types/react": "~18.3.12",
+    "typescript": "^5.8.3"
+  }
+}

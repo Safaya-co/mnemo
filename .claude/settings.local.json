@@ -1,0 +1,28 @@
+{
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(claude update:*)",
+      "Bash(mkdir -p c:/Users/regis/OneDrive/Documents/Safaya/Mnemo/.claude/commands)",
+      "Bash(cp c:/Users/regis/OneDrive/Documents/Safaya/Mnemo/Mnemo_Claude_Code_Config/.claude/commands/debug.md c:/Users/regis/OneDrive/Documents/Safaya/Mnemo/.claude/commands/debug.md)",
+      "Bash(cp c:/Users/regis/OneDrive/Documents/Safaya/Mnemo/Mnemo_Claude_Code_Config/.claude/commands/feature.md c:/Users/regis/OneDrive/Documents/Safaya/Mnemo/.claude/commands/feature.md)",
+      "Bash(cp c:/Users/regis/OneDrive/Documents/Safaya/Mnemo/Mnemo_Claude_Code_Config/.claude/commands/migration.md c:/Users/regis/OneDrive/Documents/Safaya/Mnemo/.claude/commands/migration.md)",
+      "Bash(cp c:/Users/regis/OneDrive/Documents/Safaya/Mnemo/Mnemo_Claude_Code_Config/.claude/commands/review.md c:/Users/regis/OneDrive/Documents/Safaya/Mnemo/.claude/commands/review.md)",
+      "Bash(python3 -c \"import docx; print\\('ok'\\)\")",
+      "Bash(python -c \"import docx; print\\('ok'\\)\")",
+      "Bash(pandoc --version)",
+      "Bash(pip install:*)",
+      "Bash(python -m pip install python-docx -q)",
+      "Bash(python -c ':*)",
+      "Bash(pnpm --version)",
+      "Bash(git --version)",
+      "Bash(npm --version)",
+      "Bash(npx --version)",
+      "Bash(npm install:*)",
+      "Bash(pnpm install:*)"
+    ]
+  },
+  "language": "french"
+}

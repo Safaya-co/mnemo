@@ -1,0 +1,58 @@
+# Dependencies
+node_modules
+.pnpm-store
+pnpm-lock.yaml
+
+# Build outputs
+.next
+dist
+build
+.expo
+out
+*.tsbuildinfo
+
+# Env files
+.env
+.env.local
+.env.*.local
+
+# Supabase
+supabase/.branches
+supabase/.temp
+
+# Turbo
+.turbo
+
+# Expo
+apps/mobile/.expo
+apps/mobile/android
+apps/mobile/ios
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Test coverage
+coverage
+.nyc_output
+
+# TypeScript build info
+*.tsbuildinfo
+
+# Docs — les .docx sont versionnés, les fichiers temporaires non
+docs/~$*.docx
+docs/~$*.xlsx

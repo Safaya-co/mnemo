@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { logout } from '../(auth)/actions';
+import { Providers } from '@/components/providers';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -11,19 +12,21 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
-        <span className="font-bold text-lg text-blue-600">Mnemo</span>
-        <form>
-          <button
-            formAction={logout}
-            className="text-sm text-gray-500 hover:text-gray-800 transition-colors"
-          >
-            Déconnexion
-          </button>
-        </form>
-      </header>
-      <main>{children}</main>
-    </div>
+    <Providers>
+      <div className="min-h-screen bg-gray-50">
+        <header className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+          <span className="font-bold text-lg text-blue-600">Mnemo</span>
+          <form>
+            <button
+              formAction={logout}
+              className="text-sm text-gray-500 hover:text-gray-800 transition-colors"
+            >
+              Déconnexion
+            </button>
+          </form>
+        </header>
+        <main>{children}</main>
+      </div>
+    </Providers>
   );
 }

@@ -38,16 +38,26 @@
 
 ---
 
-## 🔴 Étape 3 — CRUD Decks & Cards (prochain)
+## ✅ Étape 3 — CRUD Decks & Cards (terminée)
 
-- [ ] Écran liste des decks (mobile + web)
-- [ ] Création / édition / suppression de deck
-- [ ] Création manuelle d'une carte (type `basic` d'abord, `cloze` ensuite)
-- [ ] Tests unitaires pour `packages/shared/src/api/decks.ts` et `packages/shared/src/api/cards.ts`
+- [x] Dashboard web : liste des decks (`(app)/dashboard/page.tsx`)
+- [x] Page détail deck web avec liste des cartes (`(app)/deck/[id]/page.tsx`)
+- [x] Formulaire création deck web (`(app)/deck/new/`)
+- [x] Formulaire ajout carte web (inline dans la page détail)
+- [x] Suppression deck web (via `DeckActions` Client Component)
+- [x] Écran liste decks mobile (`(tabs)/decks.tsx`) avec React Query
+- [x] Écran création deck mobile (`deck/new.tsx`)
+- [x] Écran détail deck mobile + liste cartes (`deck/[id].tsx`)
+- [x] Écran création carte mobile (`deck/[id]/card-new.tsx`)
+- [x] QueryProvider branché web + mobile
+- [x] Badge « IA — à vérifier » sur les cartes IA non vérifiées
+
+> **Pattern web :** RSC pour le fetch initial → `router.refresh()` après mutation Client Component
+> **Pattern mobile :** React Query `useQuery` + `useMutation` avec `invalidateQueries`
 
 ---
 
-## Étape 4 — Boucle de révision FSRS
+## 🔴 Étape 4 — Boucle de révision FSRS (prochain)
 
 Le scheduler existe déjà dans `packages/shared/src/fsrs/`. Il faut maintenant le brancher à l'UI.
 
@@ -92,7 +102,8 @@ Le scheduler existe déjà dans `packages/shared/src/fsrs/`. Il faut maintenant 
 
 1. ~~**Étape 1** (migrations)~~ ✅
 2. ~~**Étape 2** (auth)~~ ✅
-3. **Étapes 3 + 4 en parallèle** — decks/cards côté CRUD, boucle de révision côté UX
+3. ~~**Étape 3** (CRUD decks & cards)~~ ✅
+4. **Étape 4** (boucle de révision FSRS) — cœur du produit
 4. **Étape 5** (IA) — différenciant produit, mais reporter si le scope MVP glisse
 5. **Étapes 6 + 7** — avant la première beta fermée
 

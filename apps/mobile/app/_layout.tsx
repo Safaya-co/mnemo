@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { Stack, router, useSegments } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSession } from '../hooks/useSession';
+import { QueryProvider } from '../providers/query-provider';
 
 function AuthGuard() {
   const { session, loading } = useSession();
@@ -26,8 +27,10 @@ function AuthGuard() {
 export default function RootLayout() {
   return (
     <GestureHandlerRootView className="flex-1">
-      <AuthGuard />
-      <Stack screenOptions={{ headerShown: false }} />
+      <QueryProvider>
+        <AuthGuard />
+        <Stack screenOptions={{ headerShown: false }} />
+      </QueryProvider>
     </GestureHandlerRootView>
   );
 }

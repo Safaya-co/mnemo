@@ -19,19 +19,26 @@
 
 ---
 
-## 🔴 Étape 2 — Authentification (prochain)
+## ✅ Étape 2 — Authentification (terminée)
 
-- [ ] Flow email/password + magic link (Supabase Auth)
-- [ ] Page login/signup web : `apps/web/app/(auth)/login/page.tsx` et `signup/page.tsx`
-- [ ] Middleware de protection des routes web : `apps/web/middleware.ts`
-- [ ] Écran onboarding mobile : `apps/mobile/app/onboarding/` — demander `daily_goal` + `exam_date`
-- [ ] Protection des routes mobile (expo-router)
-- [ ] Google SSO *(peut attendre V1)*
-- [ ] Apple SSO *(peut attendre V1)*
+- [x] Flow email/password (Supabase Auth)
+- [x] Page login web : `apps/web/src/app/(auth)/login/page.tsx` — formulaire + Server Action
+- [x] Page signup web : `apps/web/src/app/(auth)/signup/page.tsx`
+- [x] Route callback OAuth/magic link : `apps/web/src/app/auth/callback/route.ts`
+- [x] Layout `(auth)` web : `apps/web/src/app/(auth)/layout.tsx`
+- [x] Layout `(app)` protégé web : `apps/web/src/app/(app)/layout.tsx` — vérifie session SSR
+- [x] Middleware web mis à jour — protège routes + redirige users connectés hors de /login
+- [x] Client Supabase mobile avec MMKV : `apps/mobile/lib/supabase.ts`
+- [x] Hook `useSession` : `apps/mobile/hooks/useSession.ts`
+- [x] Écrans login/signup mobile : `apps/mobile/app/(auth)/login.tsx` + `signup.tsx`
+- [x] Protection routes mobile via `AuthGuard` dans `_layout.tsx`
+- [x] Export `Database` depuis `packages/shared/src/types/index.ts`
+- [ ] Google SSO *(V1)*
+- [ ] Apple SSO *(V1)*
 
 ---
 
-## Étape 3 — CRUD Decks & Cards
+## 🔴 Étape 3 — CRUD Decks & Cards (prochain)
 
 - [ ] Écran liste des decks (mobile + web)
 - [ ] Création / édition / suppression de deck
@@ -84,7 +91,7 @@ Le scheduler existe déjà dans `packages/shared/src/fsrs/`. Il faut maintenant 
 ## Ordre recommandé
 
 1. ~~**Étape 1** (migrations)~~ ✅
-2. **Étape 2** (auth) — nécessaire pour tester un vrai user
+2. ~~**Étape 2** (auth)~~ ✅
 3. **Étapes 3 + 4 en parallèle** — decks/cards côté CRUD, boucle de révision côté UX
 4. **Étape 5** (IA) — différenciant produit, mais reporter si le scope MVP glisse
 5. **Étapes 6 + 7** — avant la première beta fermée

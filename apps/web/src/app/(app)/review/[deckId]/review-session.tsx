@@ -8,7 +8,10 @@ import {
   createReview,
   createSession,
   endSession,
+  getReviewHistory,
+  updateUser,
 } from '@mnemo/shared/api';
+import { calculateStreak } from '@mnemo/shared/utils';
 import { scheduleCard, getNextReviewDate } from '@mnemo/shared/fsrs';
 import { calculateXP, clozeToQuestion, clozeToAnswer, isClozeText } from '@mnemo/shared/utils';
 import { REVIEW_BUTTON_COLORS } from '@mnemo/shared/constants';
@@ -105,6 +108,13 @@ export function ReviewSession({
             (e) => console.error('Failed to end session:', e?.message ?? JSON.stringify(e)),
           );
         }
+        // Update streak
+        getReviewHistory(supabase as never, userId, 500)
+          .then((revs) => {
+            const streak = calculateStreak(revs.map((r) => new Date(r.reviewed_at)));
+            return updateUser(supabase as never, userId, { streak_count: streak });
+          })
+          .catch((e) => console.error('Failed to update streak:', e));
         setPhase('done');
         setAnimating(false);
         return;

@@ -17,6 +17,8 @@ import {
   createReview,
   createSession,
   endSession,
+  getReviewHistory,
+  updateUser,
 } from '@mnemo/shared/api';
 import {
   sortCardsByPriority,
@@ -24,7 +26,7 @@ import {
   scheduleCard,
   getNextReviewDate,
 } from '@mnemo/shared/fsrs';
-import { calculateXP, clozeToQuestion, clozeToAnswer, isClozeText } from '@mnemo/shared/utils';
+import { calculateXP, calculateStreak, clozeToQuestion, clozeToAnswer, isClozeText } from '@mnemo/shared/utils';
 import { PERF, REVIEW_BUTTON_COLORS, FSRS_DEFAULTS } from '@mnemo/shared/constants';
 import { supabase } from '../../lib/supabase';
 import { useSession } from '../../hooks/useSession';
@@ -151,6 +153,15 @@ export default function ReviewScreen() {
           endSession(supabase, sessionId, newStats.reviewed, newStats.correct).catch(
             console.error,
           );
+        }
+        // Update streak
+        if (userId) {
+          getReviewHistory(supabase, userId, 500)
+            .then((revs) => {
+              const streak = calculateStreak(revs.map((r) => new Date(r.reviewed_at)));
+              return updateUser(supabase, userId, { streak_count: streak });
+            })
+            .catch(console.error);
         }
         setPhase('done');
         return;

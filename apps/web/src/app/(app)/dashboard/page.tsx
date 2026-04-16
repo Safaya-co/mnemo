@@ -1,22 +1,79 @@
 import Link from 'next/link';
 import type { Route } from 'next';
 import { createClient } from '@/lib/supabase/server';
-import { getDecks } from '@mnemo/shared/api';
+import { getDecks, getUser, getCards, getReviewHistory, getSessionHistory } from '@mnemo/shared/api';
+import { calculateStreak, calculateMasteryPercent } from '@mnemo/shared/utils';
+import { getNextReviewDate } from '@mnemo/shared/fsrs';
 import { DeckActions } from './deck-actions';
-import type { Deck } from '@mnemo/shared/types';
+import type { Deck, Card } from '@mnemo/shared/types';
 
 export default async function DashboardPage() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const decks = user ? await getDecks(supabase as never, user.id) : [];
+  const { data: { user: authUser } } = await supabase.auth.getUser();
+  if (!authUser) return null;
+
+  const [decks, allCards, reviews, sessions, profile] = await Promise.all([
+    getDecks(supabase as never, authUser.id),
+    getCards(supabase as never, authUser.id),
+    getReviewHistory(supabase as never, authUser.id, 500),
+    getSessionHistory(supabase as never, authUser.id, 30),
+    getUser(supabase as never, authUser.id).catch(() => null),
+  ]);
+
+  const reviewDates = reviews.map((r) => new Date(r.reviewed_at));
+  const streak = calculateStreak(reviewDates);
+  const mastery = calculateMasteryPercent(allCards);
+
+  const now = new Date();
+  const dueCount = allCards.filter((c) => {
+    if (!c.fsrs_state || c.fsrs_state.reps === 0) return true;
+    return getNextReviewDate(c.fsrs_state).getTime() <= now.getTime();
+  }).length;
+
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+  const todaySessions = sessions.filter((s) => new Date(s.started_at).getTime() >= todayStart.getTime());
+  const todayReviewed = todaySessions.reduce((sum, s) => sum + s.cards_reviewed, 0);
+  const dailyGoal = profile?.daily_goal ?? 20;
+
+  const totalXP = sessions.reduce((sum, s) => {
+    const pct = s.cards_reviewed > 0 ? s.cards_correct / s.cards_reviewed : 0;
+    return sum + Math.round(s.cards_reviewed * pct * 5);
+  }, 0);
 
   return (
-    <div className="max-w-4xl mx-auto p-8">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-2xl font-bold">Mes decks</h1>
+    <div className="max-w-5xl mx-auto p-8">
+      {/* Stats bar */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+        <StatCard icon="🔥" label="Streak" value={`${streak} jour${streak > 1 ? 's' : ''}`} />
+        <StatCard icon="📚" label="À réviser" value={`${dueCount}`} accent={dueCount > 0} />
+        <StatCard icon="✅" label="Aujourd'hui" value={`${todayReviewed}/${dailyGoal}`} />
+        <StatCard icon="⭐" label="Maîtrise" value={`${mastery}%`} />
+      </div>
+
+      {/* Daily progress bar */}
+      <div className="bg-white border border-gray-200 rounded-xl p-5 mb-8">
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-sm font-medium text-gray-700">Objectif du jour</span>
+          <span className="text-sm text-gray-500">{todayReviewed}/{dailyGoal} cartes</span>
+        </div>
+        <div className="w-full bg-gray-100 rounded-full h-3">
+          <div
+            className="bg-indigo-500 rounded-full h-3 transition-all duration-500"
+            style={{ width: `${Math.min(100, (todayReviewed / dailyGoal) * 100)}%` }}
+          />
+        </div>
+        {todayReviewed >= dailyGoal ? (
+          <p className="text-sm text-emerald-600 font-medium mt-2">Objectif atteint, bravo !</p>
+        ) : null}
+      </div>
+
+      {/* Decks section */}
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-xl font-bold text-gray-900">Mes decks</h2>
         <Link
           href={'/deck/new' as Route}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+          className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
         >
           + Nouveau deck
         </Link>
@@ -30,7 +87,7 @@ export default async function DashboardPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {decks.map((deck) => (
-            <DeckCard key={deck.id} deck={deck} />
+            <DeckCard key={deck.id} deck={deck} cards={allCards.filter((c) => c.deck_id === deck.id)} />
           ))}
         </div>
       )}
@@ -38,24 +95,62 @@ export default async function DashboardPage() {
   );
 }
 
-function DeckCard({ deck }: { deck: Deck }) {
+function StatCard({ icon, label, value, accent }: { icon: string; label: string; value: string; accent?: boolean }) {
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-5 hover:border-blue-300 transition-colors group">
+    <div className="bg-white border border-gray-200 rounded-xl p-4">
+      <div className="flex items-center gap-2 mb-1">
+        <span className="text-lg">{icon}</span>
+        <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">{label}</span>
+      </div>
+      <p className={`text-xl font-bold ${accent ? 'text-indigo-600' : 'text-gray-900'}`}>{value}</p>
+    </div>
+  );
+}
+
+function DeckCard({ deck, cards }: { deck: Deck; cards: Card[] }) {
+  const now = new Date();
+  const dueCount = cards.filter((c) => {
+    if (!c.fsrs_state || c.fsrs_state.reps === 0) return true;
+    return getNextReviewDate(c.fsrs_state).getTime() <= now.getTime();
+  }).length;
+  const mastery = calculateMasteryPercent(cards);
+
+  return (
+    <div className="bg-white border border-gray-200 rounded-xl p-5 hover:border-indigo-300 transition-colors group">
       <Link href={`/deck/${deck.id}` as Route} className="block mb-3">
-        <h2 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
+        <h3 className="font-semibold text-gray-900 group-hover:text-indigo-600 transition-colors">
           {deck.name}
-        </h2>
+        </h3>
         {deck.subject ? (
           <p className="text-sm text-gray-500 mt-0.5">{deck.subject}</p>
         ) : null}
       </Link>
+
+      <div className="flex items-center gap-3 text-xs text-gray-500 mb-3">
+        <span>{cards.length} carte{cards.length > 1 ? 's' : ''}</span>
+        {dueCount > 0 ? (
+          <span className="text-indigo-600 font-medium">{dueCount} à réviser</span>
+        ) : (
+          <span className="text-emerald-600">À jour ✓</span>
+        )}
+        <span>{mastery}% maîtrisé</span>
+      </div>
+
+      <div className="w-full bg-gray-100 rounded-full h-1.5 mb-3">
+        <div className="bg-emerald-500 rounded-full h-1.5" style={{ width: `${mastery}%` }} />
+      </div>
+
       <div className="flex items-center gap-3">
-        <Link
-          href={`/review/${deck.id}` as Route}
-          className="text-xs font-medium text-indigo-600 hover:text-indigo-800 transition-colors"
-        >
-          Réviser
-        </Link>
+        {dueCount > 0 ? (
+          <Link
+            href={`/review/${deck.id}` as Route}
+            className="text-xs font-medium text-indigo-600 hover:text-indigo-800 transition-colors"
+          >
+            Réviser ({dueCount})
+          </Link>
+        ) : (
+          <span className="text-xs text-gray-400">Rien à réviser</span>
+        )}
         <DeckActions deckId={deck.id} />
       </div>
     </div>

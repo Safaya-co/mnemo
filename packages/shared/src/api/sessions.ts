@@ -31,3 +31,19 @@ export async function endSession(
   if (error) throw error;
   return data as Session;
 }
+
+export async function getSessionHistory(
+  client: SupabaseClient,
+  userId: string,
+  limit = 30,
+): Promise<Session[]> {
+  const { data, error } = await client
+    .from('sessions')
+    .select('*')
+    .eq('user_id', userId)
+    .order('started_at', { ascending: false })
+    .limit(limit);
+
+  if (error) throw error;
+  return data as Session[];
+}

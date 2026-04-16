@@ -94,12 +94,18 @@
 
 ---
 
-## Étape 6 — Gamification & stats
+## ✅ Étape 6 — Gamification & stats (terminée)
 
-- [ ] Streak quotidien + streak freeze
-- [ ] XP basés sur la stabilité FSRS (pas le temps passé)
-- [ ] Écran stats : rétention, reviews par jour, heatmap
-- [ ] Page profil
+- [x] Streak quotidien : calcul à partir de l'historique de reviews, mise à jour en BDD après chaque session
+- [x] XP basés sur la stabilité FSRS (pas le temps passé) — `calculateXP()` dans `packages/shared`
+- [x] Dashboard web enrichi : streak, cartes à réviser, objectif du jour, barre de progression, maîtrise par deck
+- [x] Dashboard mobile (onglet Accueil) : streak, objectif du jour, CTA révision, liste des decks avec statut
+- [x] Page profil web : heatmap d'activité (12 semaines), bar chart 7 jours, taux de rétention, maîtrise globale, sessions récentes
+- [x] API partagées : `getUser`, `updateUser`, `getSessionHistory` dans `packages/shared/api`
+- [x] Streak freeze : logique `shouldFreezeStreak()` dans `packages/shared/utils`
+- [ ] Page profil mobile *(V1)*
+
+> **Architecture :** Les utilitaires (streak, XP, mastery) vivent dans `packages/shared/utils`. Le calcul du streak se fait côté client à partir de l'historique de reviews — le résultat est persisté dans `users.streak_count` après chaque session de révision.
 
 ---
 

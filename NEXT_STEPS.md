@@ -74,12 +74,23 @@
 
 ---
 
-## Étape 5 — Génération IA (Gemini 3 Flash)
+## ✅ Étape 5 — Génération IA multi-provider (terminée)
 
-- [ ] Supabase Edge Function `generate-cards` : texte → flashcards JSON
-- [ ] Badge « IA — à vérifier » sur chaque carte générée (`ai_generated=true`, `ai_verified=false`)
-- [ ] Écran de validation en batch des cartes IA
-- [ ] Rate limiting via Redis (queue IA)
+- [x] Architecture multi-provider : Gemini, OpenAI, Mistral via API OpenAI-compatible
+- [x] BYOK (Bring Your Own Key) : l'utilisateur peut connecter sa propre clé API
+- [x] Table `user_api_keys` avec chiffrement AES-256-GCM (clés stockées chiffrées)
+- [x] Supabase Edge Function `generate-cards` : texte → flashcards JSON
+- [x] Supabase Edge Function `manage-api-keys` : CRUD + test de clé avant sauvegarde
+- [x] Badge « IA — à vérifier » sur chaque carte générée (`ai_generated=true`, `ai_verified=false`)
+- [x] Validation individuelle (bouton ✓ par carte) + batch (« Tout valider »)
+- [x] Page Paramètres web : gestion des clés API (ajout, suppression, test)
+- [x] Formulaire « Générer avec l'IA » dans la page deck (choix du provider)
+- [x] Fallback automatique : clé utilisateur → clé plateforme
+- [ ] Rate limiting via Redis (queue IA) *(V1)*
+
+> **Architecture :** Tous les providers supportent le format OpenAI chat/completions.
+> L'Edge Function résout le provider → cherche la clé utilisateur → fallback sur la clé plateforme → appelle l'API → insère les cartes avec `ai_generated=true`.
+> Les clés sont chiffrées avec AES-256-GCM (Web Crypto API) avant stockage.
 
 ---
 

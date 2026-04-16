@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
 import { createClient } from '@/lib/supabase/client';
-import { deleteCard, updateCard } from '@mnemo/shared/api';
+import { deleteCard, updateCard, verifyAICard } from '@mnemo/shared/api';
 import type { Card } from '@mnemo/shared/types';
 
 export function CardItem({ card }: { card: Card }) {
@@ -29,6 +29,11 @@ export function CardItem({ card }: { card: Card }) {
       setEditing(false);
       router.refresh();
     },
+  });
+
+  const { mutate: verify, isPending: verifying } = useMutation({
+    mutationFn: () => verifyAICard(supabase as never, card.id),
+    onSuccess: () => router.refresh(),
   });
 
   const cancel = () => {
@@ -85,9 +90,18 @@ export function CardItem({ card }: { card: Card }) {
           <p className="text-sm font-medium text-gray-900">{card.front}</p>
           <p className="text-sm text-gray-500 mt-1">{card.back}</p>
           {card.ai_generated && !card.ai_verified ? (
-            <span className="inline-block mt-2 text-xs bg-amber-50 text-amber-600 border border-amber-200 rounded px-2 py-0.5">
-              IA — à vérifier
-            </span>
+            <div className="flex items-center gap-2 mt-2">
+              <span className="inline-block text-xs bg-amber-50 text-amber-600 border border-amber-200 rounded px-2 py-0.5">
+                IA — à vérifier
+              </span>
+              <button
+                onClick={() => verify()}
+                disabled={verifying}
+                className="text-xs text-green-600 hover:text-green-800 font-medium transition-colors disabled:opacity-50"
+              >
+                {verifying ? '…' : '✓ Valider'}
+              </button>
+            </div>
           ) : null}
         </div>
         <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">

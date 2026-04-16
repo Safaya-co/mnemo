@@ -7,3 +7,13 @@ export type { Review, ReviewInsert, ReviewRating } from './review';
 export type { Session, SessionInsert } from './session';
 export type { FSRSState } from './fsrs-state';
 export type { Database } from './database';
+export type {
+  AIProvider,
+  AIProviderConfig,
+  UserAPIKey,
+  UserAPIKeyInsert,
+  GeneratedCard,
+  GenerateCardsRequest,
+  GenerateCardsResponse,
+} from './ai';
+export { AI_PROVIDERS } from './ai';

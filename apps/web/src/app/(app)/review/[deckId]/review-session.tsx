@@ -76,7 +76,7 @@ export function ReviewSession({
 
       // Fire-and-forget API calls
       updateCard(supabase as never, currentCard.id, { fsrs_state: newFsrsState }).catch(
-        console.error,
+        (e) => console.error('Failed to update card:', e?.message ?? JSON.stringify(e)),
       );
       createReview(supabase as never, {
         card_id: currentCard.id,
@@ -87,7 +87,7 @@ export function ReviewSession({
           : reviewedAt.toISOString(),
         reviewed_at: reviewedAt.toISOString(),
         fsrs_state: newFsrsState,
-      }).catch(console.error);
+      }).catch((e) => console.error('Failed to create review:', e?.message ?? JSON.stringify(e)));
 
       const newStats: Stats = {
         reviewed: stats.reviewed + 1,
@@ -102,7 +102,7 @@ export function ReviewSession({
         const sid = await ensureSession();
         if (sid) {
           endSession(supabase as never, sid, newStats.reviewed, newStats.correct).catch(
-            console.error,
+            (e) => console.error('Failed to end session:', e?.message ?? JSON.stringify(e)),
           );
         }
         setPhase('done');

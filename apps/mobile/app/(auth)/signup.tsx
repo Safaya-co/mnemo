@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import { Link } from 'expo-router';
 import { supabase } from '../../lib/supabase';
+import { signInWithProvider } from '../../lib/oauth';
 
 export default function SignupScreen() {
   const [email, setEmail] = useState('');
@@ -70,6 +71,31 @@ export default function SignupScreen() {
             ) : (
               <Text className="text-white font-semibold text-base">Créer mon compte</Text>
             )}
+          </TouchableOpacity>
+        </View>
+
+        {/* SSO */}
+        <View className="mt-6">
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
+            <View style={{ flex: 1, height: 1 }} className="bg-gray-200" />
+            <Text className="text-gray-400 text-xs mx-4">ou</Text>
+            <View style={{ flex: 1, height: 1 }} className="bg-gray-200" />
+          </View>
+
+          <TouchableOpacity
+            onPress={() => signInWithProvider('google').catch((e) => setError(e.message))}
+            activeOpacity={0.8}
+            className="border border-gray-300 rounded-xl py-3.5 items-center mb-3"
+          >
+            <Text className="text-gray-700 font-medium text-base">Continuer avec Google</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => signInWithProvider('apple').catch((e) => setError(e.message))}
+            activeOpacity={0.8}
+            className="bg-black rounded-xl py-3.5 items-center"
+          >
+            <Text className="text-white font-medium text-base">Continuer avec Apple</Text>
           </TouchableOpacity>
         </View>
 

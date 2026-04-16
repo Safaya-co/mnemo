@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { login } from '../actions';
+import { SSOButtons } from '../sso-buttons';
 
 export default function LoginPage({
   searchParams,
@@ -60,6 +61,18 @@ export default function LoginPage({
           Créer un compte
         </Link>
       </p>
+
+      <div className="mt-6">
+        <div className="relative mb-6">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-gray-200" />
+          </div>
+          <div className="relative flex justify-center text-xs">
+            <span className="bg-white px-4 text-gray-400">ou</span>
+          </div>
+        </div>
+        <SSOButtons />
+      </div>
     </div>
   );
 }

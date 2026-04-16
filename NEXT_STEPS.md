@@ -33,8 +33,8 @@
 - [x] Écrans login/signup mobile : `apps/mobile/app/(auth)/login.tsx` + `signup.tsx`
 - [x] Protection routes mobile via `AuthGuard` dans `_layout.tsx`
 - [x] Export `Database` depuis `packages/shared/src/types/index.ts`
-- [ ] Google SSO *(V1)*
-- [ ] Apple SSO *(V1)*
+- [x] Google SSO *(V1)*
+- [x] Apple SSO *(V1)*
 
 ---
 
@@ -86,7 +86,7 @@
 - [x] Page Paramètres web : gestion des clés API (ajout, suppression, test)
 - [x] Formulaire « Générer avec l'IA » dans la page deck (choix du provider)
 - [x] Fallback automatique : clé utilisateur → clé plateforme
-- [ ] Rate limiting via Redis (queue IA) *(V1)*
+- [x] Rate limiting via Redis (queue IA) *(V1)*
 
 > **Architecture :** Tous les providers supportent le format OpenAI chat/completions.
 > L'Edge Function résout le provider → cherche la clé utilisateur → fallback sur la clé plateforme → appelle l'API → insère les cartes avec `ai_generated=true`.
@@ -103,7 +103,7 @@
 - [x] Page profil web : heatmap d'activité (12 semaines), bar chart 7 jours, taux de rétention, maîtrise globale, sessions récentes
 - [x] API partagées : `getUser`, `updateUser`, `getSessionHistory` dans `packages/shared/api`
 - [x] Streak freeze : logique `shouldFreezeStreak()` dans `packages/shared/utils`
-- [ ] Page profil mobile *(V1)*
+- [x] Page profil mobile *(V1)*
 
 > **Architecture :** Les utilitaires (streak, XP, mastery) vivent dans `packages/shared/utils`. Le calcul du streak se fait côté client à partir de l'historique de reviews — le résultat est persisté dans `users.streak_count` après chaque session de révision.
 
@@ -118,7 +118,7 @@
 - [x] Dockerfile web mis à jour (hoisted deps fix)
 - [x] `.gitignore` corrigé (pnpm-lock.yaml conservé)
 - [x] PostHog branché (web + mobile) — `posthog-js` + `posthog-react-native`
-- [ ] Build Docker web testé en production
+- [x] Build Docker web testé en production
 - [ ] Premier build EAS mobile (TestFlight + Play Internal)
 - [ ] Tests E2E Maestro (mobile)
 

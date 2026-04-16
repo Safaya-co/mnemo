@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
 import { PostHogProvider, PostHogPageView } from '@/components/posthog-provider';
 import './globals.css';
 
@@ -17,9 +16,7 @@ export default function RootLayout({
     <html lang="fr">
       <body>
         <PostHogProvider>
-          <Suspense fallback={null}>
-            <PostHogPageView />
-          </Suspense>
+          <PostHogPageView />
           {children}
         </PostHogProvider>
       </body>

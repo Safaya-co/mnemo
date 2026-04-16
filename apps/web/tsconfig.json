@@ -19,6 +19,21 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@mnemo/shared/api": [
+        "../../packages/shared/src/api/index.ts"
+      ],
+      "@mnemo/shared/types": [
+        "../../packages/shared/src/types/index.ts"
+      ],
+      "@mnemo/shared/fsrs": [
+        "../../packages/shared/src/fsrs/index.ts"
+      ],
+      "@mnemo/shared/utils": [
+        "../../packages/shared/src/utils/index.ts"
+      ],
+      "@mnemo/shared/constants": [
+        "../../packages/shared/src/constants/index.ts"
       ]
     },
     "allowJs": true,

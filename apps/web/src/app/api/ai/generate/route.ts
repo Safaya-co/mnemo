@@ -2,6 +2,90 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { PROVIDERS, callProvider } from '@/lib/ai/providers';
 import { decrypt } from '@/lib/ai/crypto';
+import { execFileSync } from 'child_process';
+import { resolve } from 'path';
+
+const MAX_PDF_SIZE = 10 * 1024 * 1024; // 10 Mo
+
+/**
+ * Extrait le texte d'un Buffer PDF.
+ * Lance un sous-processus Node.js pour éviter toute interférence de Turbopack
+ * avec pdfjs-dist et son worker file.
+ */
+async function extractTextFromPDF(buffer: Buffer): Promise<string> {
+  const scriptPath = resolve(process.cwd(), 'scripts', 'extract-pdf.mjs');
+  const base64 = buffer.toString('base64');
+
+  const text = execFileSync('node', [scriptPath], {
+    input: base64,
+    encoding: 'utf-8',
+    maxBuffer: 50 * 1024 * 1024, // 50 Mo output max
+    timeout: 30_000, // 30s max
+  });
+
+  return text;
+}
+
+/**
+ * Parse le body de la requête : JSON (texte) ou FormData (PDF + texte).
+ */
+async function parseRequestBody(request: NextRequest): Promise<{
+  deck_id: string;
+  content: string;
+  provider?: string;
+  model?: string;
+  card_count?: number;
+}> {
+  const contentType = request.headers.get('content-type') ?? '';
+
+  if (contentType.includes('multipart/form-data')) {
+    const formData = await request.formData();
+    const deckId = formData.get('deck_id') as string | null;
+    const provider = formData.get('provider') as string | null;
+    const model = formData.get('model') as string | null;
+    const cardCountStr = formData.get('card_count') as string | null;
+    const textContent = formData.get('content') as string | null;
+    const file = formData.get('file') as File | null;
+
+    if (!deckId) throw new Error('deck_id est requis');
+
+    let content = textContent?.trim() ?? '';
+
+    if (file) {
+      if (file.size > MAX_PDF_SIZE) {
+        throw new Error('Le fichier PDF ne doit pas dépasser 10 Mo');
+      }
+      if (!file.type.includes('pdf') && !file.name.endsWith('.pdf')) {
+        throw new Error('Seuls les fichiers PDF sont acceptés');
+      }
+      const arrayBuffer = await file.arrayBuffer();
+      const pdfText = await extractTextFromPDF(Buffer.from(arrayBuffer));
+      if (!pdfText || pdfText.trim().length < 20) {
+        throw new Error('Le PDF ne contient pas assez de texte exploitable');
+      }
+      // Combiner texte saisi + texte PDF
+      content = content ? `${content}\n\n${pdfText}` : pdfText;
+    }
+
+    return {
+      deck_id: deckId,
+      content,
+      ...(provider ? { provider } : {}),
+      ...(model ? { model } : {}),
+      ...(cardCountStr ? { card_count: parseInt(cardCountStr, 10) } : {}),
+    };
+  }
+
+  // JSON classique
+  const body = await request.json();
+  return {
+    deck_id: body.deck_id,
+    content: body.content,
+    ...(body.provider ? { provider: body.provider } : {}),
+    ...(body.model ? { model: body.model } : {}),
+    ...(body.card_count ? { card_count: body.card_count } : {}),
+  };
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -12,8 +96,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Non authentifié' }, { status: 401 });
     }
 
-    const body = await request.json();
-    const { deck_id, content, provider: requestedProvider, model, card_count } = body;
+    const { deck_id, content, provider: requestedProvider, model, card_count } = await parseRequestBody(request);
 
     if (!deck_id || typeof deck_id !== 'string') {
       return NextResponse.json({ error: 'deck_id est requis' }, { status: 400 });

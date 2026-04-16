@@ -10,7 +10,7 @@ import {
   endSession,
 } from '@mnemo/shared/api';
 import { scheduleCard, getNextReviewDate } from '@mnemo/shared/fsrs';
-import { calculateXP } from '@mnemo/shared/utils';
+import { calculateXP, clozeToQuestion, clozeToAnswer, isClozeText } from '@mnemo/shared/utils';
 import { REVIEW_BUTTON_COLORS } from '@mnemo/shared/constants';
 import type { Card, ReviewRating } from '@mnemo/shared/types';
 
@@ -209,7 +209,7 @@ export function ReviewSession({
                 Recto
               </p>
               <p className="text-xl font-medium text-gray-900 leading-8">
-                {currentCard.front}
+                {isClozeText(currentCard.front) ? clozeToQuestion(currentCard.front) : currentCard.front}
               </p>
               <p className="text-sm text-gray-400 mt-8">
                 Clique pour voir la réponse
@@ -220,14 +220,26 @@ export function ReviewSession({
               <p className="text-xs font-semibold text-indigo-400 uppercase tracking-widest mb-3">
                 Recto
               </p>
-              <p className="text-base text-gray-500 mb-5">{currentCard.front}</p>
+              <p className="text-base text-gray-500 mb-5">
+                {isClozeText(currentCard.front) ? clozeToQuestion(currentCard.front) : currentCard.front}
+              </p>
               <hr className="border-gray-100 mb-5" />
               <p className="text-xs font-semibold text-emerald-500 uppercase tracking-widest mb-3">
                 Verso
               </p>
-              <p className="text-xl font-medium text-gray-900 leading-8">
-                {currentCard.back}
-              </p>
+              {isClozeText(currentCard.front) ? (
+                <p
+                  className="text-xl font-medium text-gray-900 leading-8"
+                  dangerouslySetInnerHTML={{
+                    __html: clozeToAnswer(currentCard.front)
+                      .replace(/\*\*(.+?)\*\*/g, '<span class="text-emerald-600 font-bold underline decoration-2 decoration-emerald-300">$1</span>'),
+                  }}
+                />
+              ) : (
+                <p className="text-xl font-medium text-gray-900 leading-8">
+                  {currentCard.back}
+                </p>
+              )}
             </div>
           )}
         </div>

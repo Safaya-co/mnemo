@@ -1,38 +1,83 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import type { AIProvider } from '@mnemo/shared/types';
 import { AI_PROVIDERS } from '@mnemo/shared/types';
 
 export function GenerateCardsForm({ deckId }: { deckId: string }) {
   const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [content, setContent] = useState('');
+  const [file, setFile] = useState<File | null>(null);
   const [provider, setProvider] = useState<AIProvider>('gemini');
   const [generating, setGenerating] = useState(false);
   const [result, setResult] = useState<{ count: number; provider: string; model: string; duration: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
 
+  const hasContent = content.trim().length >= 20 || file !== null;
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = e.target.files?.[0];
+    if (!selected) return;
+
+    if (!selected.type.includes('pdf') && !selected.name.endsWith('.pdf')) {
+      setError('Seuls les fichiers PDF sont acceptés');
+      return;
+    }
+    if (selected.size > 10 * 1024 * 1024) {
+      setError('Le fichier ne doit pas dépasser 10 Mo');
+      return;
+    }
+
+    setFile(selected);
+    setError(null);
+  };
+
+  const removeFile = () => {
+    setFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (content.trim().length < 20) return;
+    if (!hasContent) return;
 
     setGenerating(true);
     setError(null);
     setResult(null);
 
     try {
-      const res = await fetch('/api/ai/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          deck_id: deckId,
-          content: content.trim(),
-          provider,
-        }),
-      });
+      let res: Response;
+
+      if (file) {
+        // Envoi multipart avec le PDF
+        const formData = new FormData();
+        formData.append('deck_id', deckId);
+        formData.append('provider', provider);
+        formData.append('file', file);
+        if (content.trim()) {
+          formData.append('content', content.trim());
+        }
+
+        res = await fetch('/api/ai/generate', {
+          method: 'POST',
+          body: formData,
+        });
+      } else {
+        // Envoi JSON classique (texte seul)
+        res = await fetch('/api/ai/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            deck_id: deckId,
+            content: content.trim(),
+            provider,
+          }),
+        });
+      }
 
       const response = await res.json();
       if (!res.ok) throw new Error(response.error ?? 'Erreur lors de la génération');
@@ -45,6 +90,7 @@ export function GenerateCardsForm({ deckId }: { deckId: string }) {
       });
 
       setContent('');
+      removeFile();
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur lors de la génération');
@@ -87,10 +133,54 @@ export function GenerateCardsForm({ deckId }: { deckId: string }) {
           onChange={(e) => setContent(e.target.value)}
           placeholder="Collez ici le contenu de votre cours, un résumé, des notes… L'IA créera des flashcards à partir de ce texte."
           className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 min-h-[120px] resize-y"
-          required
           minLength={20}
         />
-        <p className="text-xs text-gray-400 mt-1">{content.length} caractères (minimum 20)</p>
+        <p className="text-xs text-gray-400 mt-1">{content.length} caractères {!file ? '(minimum 20)' : ''}</p>
+      </div>
+
+      {/* PDF upload */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Ou déposez un document PDF
+        </label>
+        {file ? (
+          <div className="flex items-center gap-3 bg-indigo-50 border border-indigo-200 rounded-lg px-4 py-3">
+            <svg className="w-5 h-5 text-indigo-500 shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+            </svg>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-indigo-700 truncate">{file.name}</p>
+              <p className="text-xs text-indigo-500">{(file.size / 1024).toFixed(0)} Ko</p>
+            </div>
+            <button
+              type="button"
+              onClick={removeFile}
+              className="text-indigo-400 hover:text-red-500 transition-colors"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        ) : (
+          <label
+            htmlFor="ai-file"
+            className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-indigo-400 hover:bg-indigo-50/50 transition-colors"
+          >
+            <svg className="w-6 h-6 text-gray-400 mb-1" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+            </svg>
+            <p className="text-xs text-gray-500">Cliquez ou glissez un PDF (max 10 Mo)</p>
+            <input
+              ref={fileInputRef}
+              id="ai-file"
+              type="file"
+              accept=".pdf,application/pdf"
+              onChange={handleFileChange}
+              className="hidden"
+            />
+          </label>
+        )}
       </div>
 
       <div>
@@ -130,7 +220,7 @@ export function GenerateCardsForm({ deckId }: { deckId: string }) {
       <div className="flex justify-end">
         <button
           type="submit"
-          disabled={generating || content.trim().length < 20}
+          disabled={generating || !hasContent}
           className="px-4 py-2 text-sm bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
         >
           {generating ? 'Génération en cours…' : 'Générer les cartes'}

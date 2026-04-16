@@ -1,6 +1,6 @@
 """
 Service proxy Gemini — utilise le SDK officiel google-genai
-pour contourner le bug d'auth des clés AQ. (avril 2026).
+avec structured output (response_schema) pour garantir le format exact.
 """
 
 import os
@@ -11,10 +11,11 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 from google import genai
+from google.genai import types
 
-# Charger les env vars depuis apps/web/.env.local (remonte de 2 niveaux)
-_env_local = Path(__file__).resolve().parent.parent.parent / "apps" / "web" / ".env.local"
-load_dotenv(_env_local)
+# Charger les env vars depuis .env à la racine du monorepo
+_env = Path(__file__).resolve().parent.parent.parent / ".env"
+load_dotenv(_env)
 
 app = FastAPI(title="Mnemo Gemini Proxy")
 
@@ -38,12 +39,35 @@ class GenerateResponse(BaseModel):
     model: str
 
 
+# Schéma JSON imposé à Gemini via structured output
+CARD_SCHEMA = types.Schema(
+    type=types.Type.OBJECT,
+    properties={
+        "cards": types.Schema(
+            type=types.Type.ARRAY,
+            items=types.Schema(
+                type=types.Type.OBJECT,
+                properties={
+                    "type": types.Schema(
+                        type=types.Type.STRING,
+                        enum=["basic", "cloze"],
+                    ),
+                    "front": types.Schema(type=types.Type.STRING),
+                    "back": types.Schema(type=types.Type.STRING),
+                },
+                required=["type", "front", "back"],
+            ),
+        ),
+    },
+    required=["cards"],
+)
+
+
 @app.post("/generate", response_model=GenerateResponse)
 async def generate(req: GenerateRequest):
     if not os.environ.get("GEMINI_API_KEY"):
         raise HTTPException(status_code=500, detail="GEMINI_API_KEY non configurée")
 
-    # The client reads GEMINI_API_KEY from env automatically
     client = genai.Client()
 
     user_prompt = (
@@ -52,17 +76,16 @@ async def generate(req: GenerateRequest):
         else f"Génère des flashcards à partir du texte suivant :\n\n{req.content}"
     )
 
-    contents = user_prompt
-
     try:
         response = client.models.generate_content(
             model=req.model,
-            contents=contents,
-            config={
-                "system_instruction": req.system_prompt or None,
-                "temperature": req.temperature,
-                "response_mime_type": "application/json",
-            },
+            contents=user_prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=req.system_prompt or None,
+                temperature=req.temperature,
+                response_mime_type="application/json",
+                response_schema=CARD_SCHEMA,
+            ),
         )
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"Erreur Gemini : {e}")
@@ -77,33 +100,27 @@ async def generate(req: GenerateRequest):
             detail=f"Réponse Gemini non-JSON : {text[:500]}",
         )
 
-    raw_cards = parsed.get("cards", [])
+    raw_cards = parsed.get("cards", []) if isinstance(parsed, dict) else parsed
     if not isinstance(raw_cards, list) or len(raw_cards) == 0:
         raise HTTPException(
             status_code=502,
-            detail="Aucune carte valide dans la réponse Gemini",
+            detail=f"Aucune carte dans la réponse. Brut : {text[:500]}",
         )
 
-    cards = []
-    for c in raw_cards:
-        if (
-            isinstance(c, dict)
-            and c.get("front")
-            and c.get("back")
-            and c.get("type") in ("basic", "cloze")
-        ):
-            cards.append(
-                Card(
-                    type=c["type"],
-                    front=str(c["front"]).strip(),
-                    back=str(c["back"]).strip(),
-                )
-            )
+    cards = [
+        Card(
+            type=c["type"],
+            front=str(c["front"]).strip(),
+            back=str(c["back"]).strip(),
+        )
+        for c in raw_cards
+        if isinstance(c, dict) and c.get("front") and c.get("back") and c.get("type") in ("basic", "cloze")
+    ]
 
     if not cards:
         raise HTTPException(
             status_code=502,
-            detail="Aucune carte valide générée par Gemini",
+            detail=f"Aucune carte valide. Brut : {text[:500]}",
         )
 
     return GenerateResponse(cards=cards, model=req.model)

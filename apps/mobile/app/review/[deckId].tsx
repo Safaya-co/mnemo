@@ -24,7 +24,7 @@ import {
   scheduleCard,
   getNextReviewDate,
 } from '@mnemo/shared/fsrs';
-import { calculateXP } from '@mnemo/shared/utils';
+import { calculateXP, clozeToQuestion, clozeToAnswer, isClozeText } from '@mnemo/shared/utils';
 import { PERF, REVIEW_BUTTON_COLORS, FSRS_DEFAULTS } from '@mnemo/shared/constants';
 import { supabase } from '../../lib/supabase';
 import { useSession } from '../../hooks/useSession';
@@ -269,7 +269,7 @@ export default function ReviewScreen() {
               Recto
             </Text>
             <Text className="text-xl font-medium text-gray-900 text-center leading-8">
-              {currentCard.front}
+              {isClozeText(currentCard.front) ? clozeToQuestion(currentCard.front) : currentCard.front}
             </Text>
             <Text className="text-sm text-gray-400 mt-10">Appuie pour voir la réponse</Text>
           </Pressable>
@@ -290,13 +290,15 @@ export default function ReviewScreen() {
             <Text className="text-xs font-semibold text-indigo-400 uppercase tracking-widest mb-4">
               Recto
             </Text>
-            <Text className="text-base text-gray-500 mb-6">{currentCard.front}</Text>
+            <Text className="text-base text-gray-500 mb-6">
+              {isClozeText(currentCard.front) ? clozeToQuestion(currentCard.front) : currentCard.front}
+            </Text>
             <View className="h-px bg-gray-100 mb-6" />
             <Text className="text-xs font-semibold text-emerald-500 uppercase tracking-widest mb-4">
               Verso
             </Text>
             <Text className="text-xl font-medium text-gray-900 leading-8">
-              {currentCard.back}
+              {isClozeText(currentCard.front) ? clozeToAnswer(currentCard.front).replace(/\*\*(.+?)\*\*/g, '$1') : currentCard.back}
             </Text>
           </View>
         </Animated.View>

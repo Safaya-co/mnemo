@@ -14,7 +14,7 @@ export const PROVIDERS: Record<string, ProviderConfig> = {
   gemini: {
     id: 'gemini',
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
-    defaultModel: 'gemini-2.0-flash',
+    defaultModel: 'gemini-3-flash-preview',
   },
   openai: {
     id: 'openai',
@@ -81,7 +81,7 @@ async function callGemini(
 
   if (!response.ok) {
     const body = await response.json().catch(() => ({ detail: response.statusText }));
-    const detail = (body as Record<string, string>).detail ?? `HTTP ${response.status}`;
+    const detail = (body as Record<string, string>)['detail'] ?? `HTTP ${response.status}`;
     throw new Error(`Provider gemini error (${response.status}): ${detail}`);
   }
 
@@ -94,7 +94,39 @@ async function callGemini(
 }
 
 /**
- * Appelle un provider OpenAI-compatible (OpenAI, Mistral).
+ * JSON Schema imposé à OpenAI/Mistral via structured output.
+ * Garantit le format exact { cards: [{ type, front, back }] }.
+ */
+const CARDS_JSON_SCHEMA = {
+  type: 'json_schema' as const,
+  json_schema: {
+    name: 'flashcards',
+    strict: true,
+    schema: {
+      type: 'object',
+      properties: {
+        cards: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              type: { type: 'string', enum: ['basic', 'cloze'] },
+              front: { type: 'string' },
+              back: { type: 'string' },
+            },
+            required: ['type', 'front', 'back'],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ['cards'],
+      additionalProperties: false,
+    },
+  },
+};
+
+/**
+ * Appelle un provider OpenAI-compatible (OpenAI, Mistral) avec structured output.
  */
 async function callOpenAICompatible(
   provider: ProviderConfig,
@@ -120,7 +152,7 @@ async function callOpenAICompatible(
         { role: 'user', content: userPrompt },
       ],
       temperature: 0.3,
-      response_format: { type: 'json_object' },
+      response_format: CARDS_JSON_SCHEMA,
     }),
   });
 

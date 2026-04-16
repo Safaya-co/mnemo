@@ -2,13 +2,11 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { createClient } from '@/lib/supabase/client';
 import type { AIProvider } from '@mnemo/shared/types';
 import { AI_PROVIDERS } from '@mnemo/shared/types';
 
 export function GenerateCardsForm({ deckId }: { deckId: string }) {
   const router = useRouter();
-  const supabase = createClient();
 
   const [content, setContent] = useState('');
   const [provider, setProvider] = useState<AIProvider>('gemini');
@@ -26,22 +24,18 @@ export function GenerateCardsForm({ deckId }: { deckId: string }) {
     setResult(null);
 
     try {
-      const { data, error: fnError } = await supabase.functions.invoke('generate-cards', {
-        body: {
+      const res = await fetch('/api/ai/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           deck_id: deckId,
           content: content.trim(),
           provider,
-        },
+        }),
       });
 
-      if (fnError) throw fnError;
-
-      const response = data as {
-        cards: unknown[];
-        provider: string;
-        model: string;
-        duration_ms: number;
-      };
+      const response = await res.json();
+      if (!res.ok) throw new Error(response.error ?? 'Erreur lors de la génération');
 
       setResult({
         count: response.cards.length,

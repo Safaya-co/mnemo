@@ -1,6 +1,6 @@
 /**
  * Chiffrement / déchiffrement AES-256-GCM pour les clés API utilisateurs.
- * Utilise Web Crypto API (disponible dans Deno).
+ * Utilise Web Crypto API (disponible dans Node.js 18+).
  */
 
 const ALGORITHM = 'AES-GCM';

@@ -29,7 +29,9 @@ export async function proxy(request: NextRequest) {
 
   const isProtectedRoute =
     request.nextUrl.pathname.startsWith('/dashboard') ||
-    request.nextUrl.pathname.startsWith('/review');
+    request.nextUrl.pathname.startsWith('/review') ||
+    request.nextUrl.pathname.startsWith('/settings') ||
+    request.nextUrl.pathname.startsWith('/deck');
 
   const isAuthRoute =
     request.nextUrl.pathname.startsWith('/login') ||

@@ -1,6 +1,7 @@
 /**
- * Configuration des providers IA (OpenAI-compatible endpoints).
- * Tous les providers supportent le format chat/completions OpenAI.
+ * Configuration des providers IA.
+ * Gemini utilise l'API native (les clés AQ. ne marchent pas avec l'endpoint OpenAI-compatible).
+ * OpenAI et Mistral utilisent le format chat/completions standard.
  */
 
 export type ProviderConfig = {
@@ -12,7 +13,7 @@ export type ProviderConfig = {
 export const PROVIDERS: Record<string, ProviderConfig> = {
   gemini: {
     id: 'gemini',
-    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
     defaultModel: 'gemini-2.0-flash',
   },
   openai: {
@@ -55,17 +56,53 @@ Tu dois répondre UNIQUEMENT avec un objet JSON valide, sans texte avant ni apr�
 }`;
 
 /**
- * Appelle un provider IA via l'API OpenAI-compatible et retourne les cartes générées.
+ * Appelle Gemini via le service Python proxy (SDK google-genai, gère les clés AQ.).
+ * Fallback sur l'API REST native si le proxy n'est pas disponible.
  */
-export async function callProvider(
+async function callGemini(
+  apiKey: string,
+  content: string,
+  model: string,
+  cardCount?: number,
+): Promise<{ cards: GeneratedCard[]; model: string }> {
+  const proxyUrl = process.env['GEMINI_PROXY_URL'] ?? 'http://localhost:8100';
+
+  const response = await fetch(`${proxyUrl}/generate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      content,
+      model,
+      system_prompt: SYSTEM_PROMPT,
+      temperature: 0.3,
+      card_count: cardCount ?? null,
+    }),
+  });
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({ detail: response.statusText }));
+    const detail = (body as Record<string, string>).detail ?? `HTTP ${response.status}`;
+    throw new Error(`Provider gemini error (${response.status}): ${detail}`);
+  }
+
+  const data = await response.json() as { cards: GeneratedCard[]; model: string };
+  if (!data.cards || data.cards.length === 0) {
+    throw new Error('Aucune carte valide générée par Gemini');
+  }
+
+  return data;
+}
+
+/**
+ * Appelle un provider OpenAI-compatible (OpenAI, Mistral).
+ */
+async function callOpenAICompatible(
   provider: ProviderConfig,
   apiKey: string,
   content: string,
-  model?: string,
+  model: string,
   cardCount?: number,
 ): Promise<{ cards: GeneratedCard[]; model: string }> {
-  const selectedModel = model ?? provider.defaultModel;
-
   const userPrompt = cardCount
     ? `Génère exactement ${cardCount} flashcards à partir du texte suivant :\n\n${content}`
     : `Génère des flashcards à partir du texte suivant :\n\n${content}`;
@@ -74,10 +111,10 @@ export async function callProvider(
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
+      'Authorization': `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: selectedModel,
+      model,
       messages: [
         { role: 'system', content: SYSTEM_PROMPT },
         { role: 'user', content: userPrompt },
@@ -93,31 +130,56 @@ export async function callProvider(
   }
 
   const data = await response.json();
-  const messageContent: string = data.choices?.[0]?.message?.content ?? '';
+  const text: string = data.choices?.[0]?.message?.content ?? '';
 
-  const parsed = JSON.parse(messageContent);
+  return { cards: parseCards(text), model };
+}
+
+/**
+ * Parse et valide les cartes générées depuis le JSON brut.
+ */
+function parseCards(text: string): GeneratedCard[] {
+  const parsed = JSON.parse(text);
   if (!parsed.cards || !Array.isArray(parsed.cards)) {
     throw new Error('Réponse IA invalide : le champ "cards" est manquant ou mal formé');
   }
 
-  // Valider et nettoyer chaque carte
   const cards: GeneratedCard[] = parsed.cards
     .filter(
       (c: Record<string, unknown>) =>
         c &&
-        typeof c.front === 'string' &&
-        typeof c.back === 'string' &&
-        (c.type === 'basic' || c.type === 'cloze'),
+        typeof c['front'] === 'string' &&
+        typeof c['back'] === 'string' &&
+        (c['type'] === 'basic' || c['type'] === 'cloze'),
     )
     .map((c: Record<string, string>) => ({
-      type: c.type as 'basic' | 'cloze',
-      front: c.front.trim(),
-      back: c.back.trim(),
+      type: c['type'] as 'basic' | 'cloze',
+      front: c['front']!.trim(),
+      back: c['back']!.trim(),
     }));
 
   if (cards.length === 0) {
     throw new Error('Aucune carte valide générée par le modèle IA');
   }
 
-  return { cards, model: selectedModel };
+  return cards;
+}
+
+/**
+ * Appelle le provider IA approprié et retourne les cartes générées.
+ */
+export async function callProvider(
+  provider: ProviderConfig,
+  apiKey: string,
+  content: string,
+  model?: string,
+  cardCount?: number,
+): Promise<{ cards: GeneratedCard[]; model: string }> {
+  const selectedModel = model ?? provider.defaultModel;
+
+  if (provider.id === 'gemini') {
+    return callGemini(apiKey, content, selectedModel, cardCount);
+  }
+
+  return callOpenAICompatible(provider, apiKey, content, selectedModel, cardCount);
 }

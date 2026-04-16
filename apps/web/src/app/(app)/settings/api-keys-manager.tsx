@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { createClient } from '@/lib/supabase/client';
 import type { AIProvider, UserAPIKey } from '@mnemo/shared/types';
 import { AI_PROVIDERS } from '@mnemo/shared/types';
 
@@ -12,18 +11,16 @@ type KeysState = {
 };
 
 export function ApiKeysManager() {
-  const supabase = createClient();
   const [state, setState] = useState<KeysState>({ keys: [], loading: true, error: null });
   const [addingProvider, setAddingProvider] = useState<AIProvider | null>(null);
 
   const loadKeys = useCallback(async () => {
     setState((s) => ({ ...s, loading: true, error: null }));
     try {
-      const { data, error } = await supabase.functions.invoke('manage-api-keys', {
-        method: 'GET',
-      });
-      if (error) throw error;
-      setState({ keys: (data as { keys: UserAPIKey[] }).keys, loading: false, error: null });
+      const res = await fetch('/api/ai/keys');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? 'Erreur de chargement');
+      setState({ keys: data.keys as UserAPIKey[], loading: false, error: null });
     } catch (err) {
       setState((s) => ({
         ...s,
@@ -31,7 +28,7 @@ export function ApiKeysManager() {
         error: err instanceof Error ? err.message : 'Erreur de chargement',
       }));
     }
-  }, [supabase]);
+  }, []);
 
   useEffect(() => {
     loadKeys();
@@ -39,10 +36,11 @@ export function ApiKeysManager() {
 
   const handleDelete = async (keyId: string) => {
     try {
-      const { error } = await supabase.functions.invoke(`manage-api-keys?id=${keyId}`, {
-        method: 'DELETE',
-      });
-      if (error) throw error;
+      const res = await fetch(`/api/ai/keys/${keyId}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error ?? 'Erreur lors de la suppression');
+      }
       setState((s) => ({
         ...s,
         keys: s.keys.filter((k) => k.id !== keyId),
@@ -53,10 +51,13 @@ export function ApiKeysManager() {
   };
 
   const handleSave = async (provider: AIProvider, apiKey: string, label: string) => {
-    const { data, error } = await supabase.functions.invoke('manage-api-keys', {
-      body: { provider, api_key: apiKey, label: label || undefined },
+    const res = await fetch('/api/ai/keys', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider, api_key: apiKey, label: label || undefined }),
     });
-    if (error) throw error;
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error ?? 'Erreur lors de la sauvegarde');
     setAddingProvider(null);
     await loadKeys();
   };

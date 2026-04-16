@@ -5,19 +5,23 @@ pour contourner le bug d'auth des clés AQ. (avril 2026).
 
 import os
 import json
+from pathlib import Path
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 from google import genai
 
-app = FastAPI(title="Mnemo Gemini Proxy")
+# Charger les env vars depuis apps/web/.env.local (remonte de 2 niveaux)
+_env_local = Path(__file__).resolve().parent.parent.parent / "apps" / "web" / ".env.local"
+load_dotenv(_env_local)
 
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+app = FastAPI(title="Mnemo Gemini Proxy")
 
 
 class GenerateRequest(BaseModel):
     content: str
-    model: str = "gemini-2.0-flash"
+    model: str = "gemini-3-flash-preview"
     system_prompt: str = ""
     temperature: float = 0.3
     card_count: int | None = None
@@ -36,11 +40,11 @@ class GenerateResponse(BaseModel):
 
 @app.post("/generate", response_model=GenerateResponse)
 async def generate(req: GenerateRequest):
-    api_key = GEMINI_API_KEY
-    if not api_key:
+    if not os.environ.get("GEMINI_API_KEY"):
         raise HTTPException(status_code=500, detail="GEMINI_API_KEY non configurée")
 
-    client = genai.Client(api_key=api_key)
+    # The client reads GEMINI_API_KEY from env automatically
+    client = genai.Client()
 
     user_prompt = (
         f"Génère exactement {req.card_count} flashcards à partir du texte suivant :\n\n{req.content}"
@@ -107,4 +111,4 @@ async def generate(req: GenerateRequest):
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "has_key": bool(GEMINI_API_KEY)}
+    return {"status": "ok", "has_key": bool(os.environ.get("GEMINI_API_KEY"))}

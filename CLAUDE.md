@@ -105,7 +105,7 @@ Les colonnes FSRS (stability, difficulty, elapsed_days, scheduled_days, state) s
 
 ## Fichiers de référence
 
-- @NEXT_STEPS.md — état d'avancement résumé (Étapes 1-7 complètes)
+- @v0.0.md — état d'avancement résumé (Étapes 1-7 complètes)
 - @Next_step_2.md — roadmap complète V1.0 → V4.0 (110+ tâches, priorisé P0/P1/P2)
 - @docs/user-stories.docx — user stories détaillées (9 epics, 35 US)
 - @docs/user-stories-addendum.docx — US audio/vidéo + stack IA (2 epics, 9 US)

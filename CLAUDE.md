@@ -10,9 +10,9 @@ Cible MVP : étudiants PASS/médecine en France.
 - **Mobile** : React Native (Expo) + expo-router
 - **Web** : Next.js 15 (App Router) + TypeScript strict
 - **Backend / BDD** : Supabase (PostgreSQL + Auth + Storage + Realtime)
-- **Cache** : Redis (sessions, queues IA, leaderboards)
+- **Rate limiting IA** : PostgreSQL (`ai_rate_limits` table + `check_ai_rate_limit()` RPC, 10 req/h)
 - **SRS** : ts-fsrs dans `packages/shared` — FSRS v6, ne pas réimplémenter
-- **IA** : Gemini 3 Flash (API) pour génération de cartes et transcription audio
+- **IA** : Multi-provider (Gemini, OpenAI, Mistral) via API OpenAI-compatible + BYOK
 - **Stockage fichiers** : Cloudflare R2
 - **Auth** : Supabase Auth (email + Google SSO + Apple SSO)
 - **Analytics** : PostHog
@@ -40,8 +40,11 @@ mnemo/
 │       ├── api/         # client Supabase partagé
 │       └── utils/       # helpers communs
 ├── supabase/
-│   ├── migrations/      # SQL migrations
-│   └── functions/       # Edge Functions (IA, webhooks)
+│   ├── migrations/      # SQL migrations (4 fichiers)
+│   └── functions/       # Edge Functions
+│       ├── generate-cards/   # Génération IA de flashcards
+│       └── manage-api-keys/  # CRUD clés API utilisateur (BYOK)
+├── Next_step_2.md       # Roadmap V1.0 → V4.0 (110+ tâches)
 └── CLAUDE.md
 ```
 
@@ -102,8 +105,16 @@ Les colonnes FSRS (stability, difficulty, elapsed_days, scheduled_days, state) s
 
 ## Fichiers de référence
 
-- @docs/user-stories.docx pour les user stories détaillées (9 epics, 35 US)
-- @docs/user-stories-addendum.docx pour les US audio/vidéo + stack IA (2 epics, 9 US)
-- @docs/planning.docx pour le planning sprint (6 sprints, 20 semaines)
-- @docs/claude-config-template/ pour les templates de commandes Claude Code
-- @supabase/migrations/ pour l'historique des migrations
+- @NEXT_STEPS.md — état d'avancement résumé (Étapes 1-7 complètes)
+- @Next_step_2.md — roadmap complète V1.0 → V4.0 (110+ tâches, priorisé P0/P1/P2)
+- @docs/user-stories.docx — user stories détaillées (9 epics, 35 US)
+- @docs/user-stories-addendum.docx — US audio/vidéo + stack IA (2 epics, 9 US)
+- @docs/planning.docx — planning sprint (6 sprints, 20 semaines)
+- @supabase/migrations/ — historique des migrations SQL
+- @supabase/seed.sql — données de dev (test@mnemo.dev / Test1234!)
+
+## État du projet (avril 2026)
+
+**Implémenté :** Auth email + Google/Apple SSO, CRUD decks/cards, boucle FSRS v6 (3 boutons), génération IA multi-provider (BYOK + AES-256-GCM), gamification (streak, XP, mastery), dashboard web+mobile, profil web+mobile, onboarding mobile, rate limiting IA (PG), catch-up après absence, CI GitHub Actions, 40+ tests unitaires, Playwright E2E, PostHog analytics, Docker build.
+
+**Prochaines priorités V1.0 :** build EAS mobile, tests Maestro, landing page, paiement Stripe/RevenueCat, notifications push, onboarding web.

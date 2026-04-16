@@ -1,6 +1,8 @@
 # Mnemo — Prochaines étapes
 
-État du projet au 2026-04-15. Le scaffolding monorepo est en place (Turborepo, Expo, Next.js 15, `packages/shared` avec types + wrapper FSRS + clients API). La base de données est initialisée et les deux instances Supabase sont opérationnelles.
+État du projet au 2026-04-16. Le MVP est quasi-complet : auth (email + SSO), CRUD decks/cards, boucle FSRS v6, génération IA multi-provider, gamification/stats, onboarding mobile, profil mobile, rate limiting IA. Reste : build EAS, tests Maestro, landing page, paiement, notifications.
+
+> **Roadmap complète V1.0→V4.0 :** voir [Next_step_2.md](Next_step_2.md)
 
 ---
 
@@ -129,12 +131,24 @@
 1. ~~**Étape 1** (migrations)~~ ✅
 2. ~~**Étape 2** (auth)~~ ✅
 3. ~~**Étape 3** (CRUD decks & cards)~~ ✅
-4. **Étape 4** (boucle de révision FSRS) — cœur du produit
-4. **Étape 5** (IA) — différenciant produit, mais reporter si le scope MVP glisse
-5. **Étapes 6 + 7** — avant la première beta fermée
+4. ~~**Étape 4** (boucle de révision FSRS)~~ ✅
+5. ~~**Étape 5** (IA multi-provider)~~ ✅
+6. ~~**Étapes 6 + 7** (gamification + qualité)~~ ✅ (sauf EAS build + Maestro)
+
+### Prochaines priorités (V1.0 Launch)
+
+- [ ] **Premier build EAS mobile** — TestFlight + Play Internal
+- [ ] **Tests E2E Maestro** — onboarding, création deck, session review
+- [ ] **Landing page publique** — SEO, waitlist, screenshots, CTA
+- [ ] **Intégration Stripe / RevenueCat** — freemium + Pro 4,99 €/mois
+- [ ] **Notifications push mobile** — rappel quotidien configurable
+- [ ] **Flow onboarding web** — même flux adapté responsive
+- [ ] **Deck démo par matière** — 5 cartes démo (médecine, droit, langues)
+- [ ] **Fiche App Store + Play Store** — screenshots, description
 
 ## Références
 
+- [Next_step_2.md](Next_step_2.md) — roadmap détaillée V1.0 → V4.0 (110+ tâches)
 - [docs/planning.docx](docs/planning.docx) — planning 6 sprints / 20 semaines
 - [docs/user-stories.docx](docs/user-stories.docx) — 9 epics, 35 US
 - [docs/user-stories-addendum.docx](docs/user-stories-addendum.docx) — US audio/vidéo + stack IA

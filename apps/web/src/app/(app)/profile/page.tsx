@@ -8,11 +8,16 @@ export default async function ProfilePage() {
   const { data: { user: authUser } } = await supabase.auth.getUser();
   if (!authUser) redirect('/login');
 
-  const [allCards, reviews, sessions] = await Promise.all([
-    getCards(supabase as never, authUser.id),
-    getReviewHistory(supabase as never, authUser.id, 2000),
-    getSessionHistory(supabase as never, authUser.id, 100),
-  ]);
+  let allCards, reviews, sessions;
+  try {
+    [allCards, reviews, sessions] = await Promise.all([
+      getCards(supabase as never, authUser.id),
+      getReviewHistory(supabase as never, authUser.id, 2000),
+      getSessionHistory(supabase as never, authUser.id, 100),
+    ]);
+  } catch {
+    redirect('/login');
+  }
 
   const reviewDates = reviews.map((r) => new Date(r.reviewed_at));
   const streak = calculateStreak(reviewDates);

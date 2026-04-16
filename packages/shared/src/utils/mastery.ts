@@ -1,5 +1,4 @@
 import type { Card } from '../types/index';
-import { FSRS_DEFAULTS } from '../constants/index';
 
 type MasteryCategory = 'mastered' | 'learning' | 'new';
 

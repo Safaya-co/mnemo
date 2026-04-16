@@ -109,13 +109,18 @@
 
 ---
 
-## Étape 7 — Qualité & déploiement
+## 🔄 Étape 7 — Qualité & déploiement (en cours)
 
-- [ ] Tests E2E : Playwright (web) + Maestro (mobile)
-- [ ] CI GitHub Actions : `pnpm typecheck && pnpm lint && pnpm test` sur chaque PR
+- [x] Tests unitaires : 40 tests (cloze, streak, scheduler, xp, mastery) — Vitest
+- [x] Config Playwright + tests E2E de base (auth redirect, smoke) — `apps/web/e2e/`
+- [x] CI GitHub Actions : `.github/workflows/ci.yml` — typecheck, lint, test, Docker build, E2E
+- [x] Lint + typecheck clean sur les 3 packages
+- [x] Dockerfile web mis à jour (hoisted deps fix)
+- [x] `.gitignore` corrigé (pnpm-lock.yaml conservé)
 - [ ] PostHog branché (web + mobile)
-- [ ] Build Docker web testé (`apps/web/Dockerfile` existe déjà)
+- [ ] Build Docker web testé en production
 - [ ] Premier build EAS mobile (TestFlight + Play Internal)
+- [ ] Tests E2E Maestro (mobile)
 
 ---
 

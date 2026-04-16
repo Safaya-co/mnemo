@@ -1,6 +1,5 @@
 import type { SupabaseClient } from './client';
 import type {
-  AIProvider,
   UserAPIKey,
   UserAPIKeyInsert,
   GenerateCardsRequest,
@@ -57,7 +56,7 @@ export async function deleteUserAPIKey(
   client: SupabaseClient,
   keyId: string,
 ): Promise<void> {
-  const { data, error } = await client.functions.invoke(`manage-api-keys?id=${keyId}`, {
+  const { error } = await client.functions.invoke(`manage-api-keys?id=${keyId}`, {
     method: 'DELETE',
   });
 

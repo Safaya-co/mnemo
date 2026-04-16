@@ -36,11 +36,6 @@ export default async function DashboardPage() {
   const todayReviewed = todaySessions.reduce((sum, s) => sum + s.cards_reviewed, 0);
   const dailyGoal = profile?.daily_goal ?? 20;
 
-  const totalXP = sessions.reduce((sum, s) => {
-    const pct = s.cards_reviewed > 0 ? s.cards_correct / s.cards_reviewed : 0;
-    return sum + Math.round(s.cards_reviewed * pct * 5);
-  }, 0);
-
   return (
     <div className="max-w-5xl mx-auto p-8">
       {/* Stats bar */}

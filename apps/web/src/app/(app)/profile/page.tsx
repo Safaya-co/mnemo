@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { getUser, getCards, getReviewHistory, getSessionHistory } from '@mnemo/shared/api';
+import { getCards, getReviewHistory, getSessionHistory } from '@mnemo/shared/api';
 import { calculateStreak, calculateMasteryPercent, formatDate, startOfDay } from '@mnemo/shared/utils';
 
 export default async function ProfilePage() {
@@ -8,8 +8,7 @@ export default async function ProfilePage() {
   const { data: { user: authUser } } = await supabase.auth.getUser();
   if (!authUser) redirect('/login');
 
-  const [profile, allCards, reviews, sessions] = await Promise.all([
-    getUser(supabase as never, authUser.id),
+  const [allCards, reviews, sessions] = await Promise.all([
     getCards(supabase as never, authUser.id),
     getReviewHistory(supabase as never, authUser.id, 2000),
     getSessionHistory(supabase as never, authUser.id, 100),

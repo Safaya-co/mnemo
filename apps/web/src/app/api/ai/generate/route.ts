@@ -191,7 +191,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.log(
+    console.warn(
       `[generate-cards] user=${user.id} provider=${providerName} model=${result.model} cards=${result.cards.length} duration=${durationMs}ms`,
     );
 

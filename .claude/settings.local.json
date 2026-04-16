@@ -21,7 +21,8 @@
       "Bash(npm --version)",
       "Bash(npx --version)",
       "Bash(npm install:*)",
-      "Bash(pnpm install:*)"
+      "Bash(pnpm install:*)",
+      "Bash(npx next *)"
     ]
   },
   "language": "french"

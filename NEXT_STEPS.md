@@ -117,7 +117,7 @@
 - [x] Lint + typecheck clean sur les 3 packages
 - [x] Dockerfile web mis à jour (hoisted deps fix)
 - [x] `.gitignore` corrigé (pnpm-lock.yaml conservé)
-- [ ] PostHog branché (web + mobile)
+- [x] PostHog branché (web + mobile) — `posthog-js` + `posthog-react-native`
 - [ ] Build Docker web testé en production
 - [ ] Premier build EAS mobile (TestFlight + Play Internal)
 - [ ] Tests E2E Maestro (mobile)

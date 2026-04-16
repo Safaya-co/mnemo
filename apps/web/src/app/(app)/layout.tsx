@@ -4,6 +4,7 @@ import type { Route } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import { logout } from '../(auth)/actions';
 import { Providers } from '@/components/providers';
+import { PostHogIdentify } from '@/components/posthog-identify';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -15,6 +16,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <Providers>
+      <PostHogIdentify userId={user.id} email={user.email} />
       <div className="min-h-screen bg-gray-50">
         <header className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
           <Link href={'/dashboard' as Route} className="font-bold text-lg text-blue-600">Mnemo</Link>

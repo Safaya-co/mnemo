@@ -4,10 +4,13 @@ import { Stack, router, useSegments } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSession } from '../hooks/useSession';
 import { QueryProvider } from '../providers/query-provider';
+import { PostHogProvider } from '../providers/posthog-provider';
+import { usePostHog } from 'posthog-react-native';
 
 function AuthGuard() {
   const { session, loading } = useSession();
   const segments = useSegments();
+  const posthog = usePostHog();
 
   useEffect(() => {
     if (loading) return;
@@ -19,7 +22,11 @@ function AuthGuard() {
     } else if (session && inAuthGroup) {
       router.replace('/(tabs)');
     }
-  }, [session, loading, segments]);
+
+    if (session?.user) {
+      posthog?.identify(session.user.id, { email: session.user.email ?? '' });
+    }
+  }, [session, loading, segments, posthog]);
 
   return null;
 }
@@ -27,10 +34,12 @@ function AuthGuard() {
 export default function RootLayout() {
   return (
     <GestureHandlerRootView className="flex-1">
-      <QueryProvider>
-        <AuthGuard />
-        <Stack screenOptions={{ headerShown: false }} />
-      </QueryProvider>
+      <PostHogProvider>
+        <QueryProvider>
+          <AuthGuard />
+          <Stack screenOptions={{ headerShown: false }} />
+        </QueryProvider>
+      </PostHogProvider>
     </GestureHandlerRootView>
   );
 }

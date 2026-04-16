@@ -1,4 +1,4 @@
-import { daysBetween, startOfDay } from './date.js';
+import { daysBetween, startOfDay } from './date';
 
 /**
  * Calcule le streak actuel à partir d'une liste de dates de révision.

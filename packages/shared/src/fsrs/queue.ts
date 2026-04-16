@@ -1,5 +1,5 @@
-import type { Card } from '../types/index.js';
-import { getNextReviewDate } from './scheduler.js';
+import type { Card } from '../types/index';
+import { getNextReviewDate } from './scheduler';
 
 type CardPriority = 'overdue' | 'due' | 'new';
 

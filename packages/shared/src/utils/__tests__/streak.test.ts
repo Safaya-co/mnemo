@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
-import { calculateStreak } from '../streak.js';
+import { calculateStreak } from '../streak';
 
 afterEach(() => {
   vi.useRealTimers();

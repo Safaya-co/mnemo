@@ -1,5 +1,5 @@
-import type { SupabaseClient } from './client.js';
-import type { Deck, DeckInsert, DeckUpdate } from '../types/index.js';
+import type { SupabaseClient } from './client';
+import type { Deck, DeckInsert, DeckUpdate } from '../types/index';
 
 export async function getDecks(client: SupabaseClient, userId: string): Promise<Deck[]> {
   const { data, error } = await client

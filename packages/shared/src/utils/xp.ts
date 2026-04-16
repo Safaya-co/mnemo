@@ -1,4 +1,4 @@
-import type { Card, ReviewRating } from '../types/index.js';
+import type { Card, ReviewRating } from '../types/index';
 
 /**
  * Calcule les XP gagnés après une révision.

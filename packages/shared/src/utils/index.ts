@@ -1,4 +1,4 @@
-export { formatDate, daysBetween, isToday, startOfDay } from './date.js';
-export { calculateStreak, shouldFreezeStreak } from './streak.js';
-export { calculateXP } from './xp.js';
-export { calculateMasteryPercent } from './mastery.js';
+export { formatDate, daysBetween, isToday, startOfDay } from './date';
+export { calculateStreak, shouldFreezeStreak } from './streak';
+export { calculateXP } from './xp';
+export { calculateMasteryPercent } from './mastery';

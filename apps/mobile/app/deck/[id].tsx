@@ -56,12 +56,20 @@ export default function DeckDetailScreen() {
               <Text className="text-sm text-gray-500 mt-0.5">{deck.subject}</Text>
             ) : null}
           </View>
-          <TouchableOpacity
-            onPress={() => router.push(`/deck/${id}/card-new`)}
-            className="bg-blue-600 px-4 py-2 rounded-xl"
-          >
-            <Text className="text-white font-semibold">+ Carte</Text>
-          </TouchableOpacity>
+          <View className="flex-row gap-2">
+            <TouchableOpacity
+              onPress={() => router.push(`/review/${id}`)}
+              className="bg-indigo-600 px-4 py-2 rounded-xl"
+            >
+              <Text className="text-white font-semibold">Réviser</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => router.push(`/deck/${id}/card-new`)}
+              className="bg-blue-600 px-4 py-2 rounded-xl"
+            >
+              <Text className="text-white font-semibold">+ Carte</Text>
+            </TouchableOpacity>
+          </View>
         </View>
         <Text className="text-sm text-gray-400 mt-2">{cards.length} carte{cards.length !== 1 ? 's' : ''}</Text>
       </View>

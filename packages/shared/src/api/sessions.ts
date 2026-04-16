@@ -1,5 +1,5 @@
-import type { SupabaseClient } from './client.js';
-import type { Session, SessionInsert } from '../types/index.js';
+import type { SupabaseClient } from './client';
+import type { Session, SessionInsert } from '../types/index';
 
 export async function createSession(
   client: SupabaseClient,

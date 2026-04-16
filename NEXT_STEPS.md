@@ -57,16 +57,20 @@
 
 ---
 
-## 🔴 Étape 4 — Boucle de révision FSRS (prochain)
+## ✅ Étape 4 — Boucle de révision FSRS (terminée)
 
-Le scheduler existe déjà dans `packages/shared/src/fsrs/`. Il faut maintenant le brancher à l'UI.
+- [x] Écran de révision mobile (`apps/mobile/app/review/[deckId].tsx`) : 3 boutons Pas su / Hésité / Su
+- [x] Transitions entre cartes < 300ms : slide out 120ms + slide in 150ms = 270ms total
+- [x] Flip recto → verso : crossfade opacity 280ms
+- [x] Persistance `fsrs_state` : `updateCard` + `createReview` après chaque note
+- [x] Queue prioritisée via `sortCardsByPriority` (overdue → due → new, 1 new : 5 reviews)
+- [x] Catch-up après absence via `selectCatchupCards` (cap à 30 cartes, message bienveillant)
+- [x] Barre de progression + compteur de cartes dans le header
+- [x] Écran fin de session : stats (cartes, % correct, XP) + message d'encouragement contextualisé
+- [x] `createSession` au démarrage, `endSession` à la fin
+- [x] Bouton « Réviser » dans `apps/mobile/app/deck/[id].tsx`
 
-- [ ] Écran de révision mobile (`apps/mobile/app/review/`) : 3 boutons Pas su / Hésité / Su
-- [ ] Transitions entre cartes < 300ms (principe produit)
-- [ ] Persistance de `fsrs_state` après chaque review via `packages/shared/src/api/reviews.ts`
-- [ ] Gestion de la queue du jour (cartes dues + nouvelles) via `packages/shared/src/fsrs/queue.ts`
-- [ ] Catch-up après absence via `packages/shared/src/fsrs/catchup.ts` — sans message culpabilisant
-- [ ] Écran fin de session (stats + encouragement)
+> **Pattern :** `useEffect` initialise la queue quand `allCards` + `session` sont prêts. API calls fire-and-forget (optimistic). Animations via `Animated.timing` avec `useNativeDriver: true`.
 
 ---
 

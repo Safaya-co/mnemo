@@ -1,9 +1,10 @@
 import Link from 'next/link';
+import type { Route } from 'next';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getDeckById, getCardsByDeck } from '@mnemo/shared/api';
 import { NewCardForm } from './new-card-form';
-import type { Card } from '@mnemo/shared/types';
+import { CardItem } from './card-item';
 
 export default async function DeckPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -29,6 +30,14 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
           {deck.subject ? <p className="text-gray-500 text-sm mt-1">{deck.subject}</p> : null}
           <p className="text-gray-400 text-xs mt-1">{cards.length} carte{cards.length !== 1 ? 's' : ''}</p>
         </div>
+        {cards.length > 0 ? (
+          <Link
+            href={`/review/${id}` as Route}
+            className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors"
+          >
+            Réviser
+          </Link>
+        ) : null}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -48,20 +57,6 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
           <NewCardForm deckId={id} />
         </div>
       </div>
-    </div>
-  );
-}
-
-function CardItem({ card }: { card: Card }) {
-  return (
-    <div className="bg-white border border-gray-200 rounded-xl p-4">
-      <p className="text-sm font-medium text-gray-900">{card.front}</p>
-      <p className="text-sm text-gray-500 mt-1">{card.back}</p>
-      {card.ai_generated && !card.ai_verified ? (
-        <span className="inline-block mt-2 text-xs bg-amber-50 text-amber-600 border border-amber-200 rounded px-2 py-0.5">
-          IA — à vérifier
-        </span>
-      ) : null}
     </div>
   );
 }

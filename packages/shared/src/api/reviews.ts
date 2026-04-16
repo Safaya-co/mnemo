@@ -1,5 +1,5 @@
-import type { SupabaseClient } from './client.js';
-import type { Review, ReviewInsert } from '../types/index.js';
+import type { SupabaseClient } from './client';
+import type { Review, ReviewInsert } from '../types/index';
 
 export async function createReview(
   client: SupabaseClient,

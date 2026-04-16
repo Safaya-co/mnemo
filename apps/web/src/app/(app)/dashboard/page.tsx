@@ -49,7 +49,15 @@ function DeckCard({ deck }: { deck: Deck }) {
           <p className="text-sm text-gray-500 mt-0.5">{deck.subject}</p>
         ) : null}
       </Link>
-      <DeckActions deckId={deck.id} />
+      <div className="flex items-center gap-3">
+        <Link
+          href={`/review/${deck.id}` as Route}
+          className="text-xs font-medium text-indigo-600 hover:text-indigo-800 transition-colors"
+        >
+          Réviser
+        </Link>
+        <DeckActions deckId={deck.id} />
+      </div>
     </div>
   );
 }

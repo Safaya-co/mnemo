@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { scheduleCard, ratingToGrade, getNextReviewDate } from '../scheduler.js';
+import { scheduleCard, ratingToGrade, getNextReviewDate } from '../scheduler';
 import { Rating } from 'ts-fsrs';
-import type { Card } from '../../types/index.js';
+import type { Card } from '../../types/index';
 
 const makeCard = (overrides: Partial<Card> = {}): Card => ({
   id: 'card-1',

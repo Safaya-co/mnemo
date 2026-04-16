@@ -1,7 +1,7 @@
 import { createEmptyCard, fsrs, generatorParameters, Rating, State, type Grade } from 'ts-fsrs';
-import type { Card, ReviewRating } from '../types/index.js';
-import type { FSRSState } from '../types/fsrs-state.js';
-import { FSRS_DEFAULTS } from '../constants/index.js';
+import type { Card, ReviewRating } from '../types/index';
+import type { FSRSState } from '../types/fsrs-state';
+import { FSRS_DEFAULTS } from '../constants/index';
 
 const params = generatorParameters({ request_retention: FSRS_DEFAULTS.TARGET_RETENTION });
 const f = fsrs(params);

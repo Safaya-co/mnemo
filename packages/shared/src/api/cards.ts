@@ -1,5 +1,5 @@
-import type { SupabaseClient } from './client.js';
-import type { Card, CardInsert, CardUpdate } from '../types/index.js';
+import type { SupabaseClient } from './client';
+import type { Card, CardInsert, CardUpdate } from '../types/index';
 
 export async function getCards(client: SupabaseClient, userId: string): Promise<Card[]> {
   const { data, error } = await client

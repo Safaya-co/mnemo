@@ -1,5 +1,5 @@
-import type { Card } from '../types/index.js';
-import { FSRS_DEFAULTS } from '../constants/index.js';
+import type { Card } from '../types/index';
+import { FSRS_DEFAULTS } from '../constants/index';
 
 /**
  * Sélectionne les cartes les plus critiques pour une session de rattrapage.

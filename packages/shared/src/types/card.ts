@@ -1,4 +1,4 @@
-import type { FSRSState } from './fsrs-state.js';
+import type { FSRSState } from './fsrs-state';
 
 export type CardType = 'basic' | 'cloze' | 'image_occlusion';
 

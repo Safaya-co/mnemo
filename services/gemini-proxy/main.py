@@ -126,6 +126,59 @@ async def generate(req: GenerateRequest):
     return GenerateResponse(cards=cards, model=req.model)
 
 
+class ExplainRequest(BaseModel):
+    prompt: str
+    model: str = "gemini-3-flash-preview"
+    system_prompt: str = ""
+    temperature: float = 0.4
+    max_output_tokens: int = 2048
+
+
+class ExplainResponse(BaseModel):
+    explanation: str
+    model: str
+
+
+@app.post("/explain", response_model=ExplainResponse)
+async def explain(req: ExplainRequest):
+    """Génère une explication courte (texte libre, pas de JSON)."""
+    if not os.environ.get("GEMINI_API_KEY"):
+        raise HTTPException(status_code=500, detail="GEMINI_API_KEY non configurée")
+
+    client = genai.Client()
+
+    try:
+        response = client.models.generate_content(
+            model=req.model,
+            contents=req.prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=req.system_prompt or None,
+                temperature=req.temperature,
+                max_output_tokens=req.max_output_tokens,
+                # Désactive le thinking pour éviter de consommer le quota de tokens
+                # avec de la réflexion interne — on veut une réponse directe.
+                thinking_config=types.ThinkingConfig(thinking_budget=0),
+            ),
+        )
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Erreur Gemini : {e}")
+
+    text = (response.text or "").strip()
+
+    if not text:
+        finish_reason = None
+        try:
+            finish_reason = response.candidates[0].finish_reason
+        except Exception:
+            pass
+        raise HTTPException(
+            status_code=502,
+            detail=f"Réponse Gemini vide (finish_reason={finish_reason})",
+        )
+
+    return ExplainResponse(explanation=text, model=req.model)
+
+
 @app.get("/health")
 async def health():
     return {"status": "ok", "has_key": bool(os.environ.get("GEMINI_API_KEY"))}

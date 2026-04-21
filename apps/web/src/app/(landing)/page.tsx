@@ -59,20 +59,20 @@ function Hero() {
       </p>
       <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
         <Link
-          href={'/signup' as Route}
+          href={'/demo' as Route}
           className="w-full rounded-lg bg-indigo-600 px-6 py-3.5 text-base font-semibold text-white hover:bg-indigo-700 transition-colors sm:w-auto"
+        >
+          Essayer sans compte
+        </Link>
+        <Link
+          href={'/signup' as Route}
+          className="w-full rounded-lg border border-gray-300 px-6 py-3.5 text-base font-semibold text-gray-700 hover:bg-gray-50 transition-colors sm:w-auto"
         >
           Créer mon compte
         </Link>
-        <Link
-          href="#waitlist"
-          className="w-full rounded-lg border border-gray-300 px-6 py-3.5 text-base font-semibold text-gray-700 hover:bg-gray-50 transition-colors sm:w-auto"
-        >
-          Rejoindre la bêta
-        </Link>
       </div>
       <p className="mt-6 text-sm text-gray-500">
-        Gratuit pour démarrer · Pas de carte bancaire
+        5 cartes, 2 minutes · Aucune inscription requise
       </p>
     </section>
   );

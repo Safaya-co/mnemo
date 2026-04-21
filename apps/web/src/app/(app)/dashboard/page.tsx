@@ -56,7 +56,15 @@ export default async function DashboardPage() {
       <div className="bg-white border border-gray-200 rounded-xl p-5 mb-8">
         <div className="flex items-center justify-between mb-2">
           <span className="text-sm font-medium text-gray-700">Objectif du jour</span>
-          <span className="text-sm text-gray-500">{todayReviewed}/{dailyGoal} cartes</span>
+          <div className="flex items-center gap-3 text-sm">
+            <span className="text-gray-500">{todayReviewed}/{dailyGoal} cartes</span>
+            <Link
+              href={'/settings' as Route}
+              className="text-xs text-indigo-600 hover:text-indigo-800 transition-colors"
+            >
+              Modifier
+            </Link>
+          </div>
         </div>
         <div className="w-full bg-gray-100 rounded-full h-3">
           <div

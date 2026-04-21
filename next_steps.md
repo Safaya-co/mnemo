@@ -1,42 +1,37 @@
-# Mnemo — Roadmap complète V1.0 → V4.0
+# Mnemo — Roadmap web V1.0 → V4.0
 
-**De la beta flashcards à l'OS de l'étudiant**
+**De la beta flashcards à l'OS de l'étudiant (focus web)**
 
-6 versions · 130+ tâches · Priorisé P0/P1/P2
-
-Chaque feature est ancrée dans la science cognitive et l'analyse concurrentielle.
+6 versions · Priorisé P0/P1/P2
 
 *Confidentiel — usage interne · Avril 2026*
 
+> Focus exclusif sur la partie web. La roadmap mobile sera confiée à un dev externe plus tard.
 > Document fusionné à partir de `Next_step_2.md` et `Next_step_3.md`, avec validation des tâches déjà implémentées.
 
 ---
 
 ## V1.0 — MVP Launch
 
-> Beta fermée PASS · Objectif : 50 testeurs actifs · ETA : S20
+> App web fonctionnelle end-to-end · ETA : S20
 
-*Le core loop est jouable end-to-end : un étudiant PASS uploade un PDF, obtient des cartes, révise avec FSRS v6, voit sa progression, et revient après une pause sans être puni. L'app est prête pour une beta fermée.*
+*Le core loop est jouable : un étudiant uploade un PDF, obtient des cartes, révise avec FSRS v6, voit sa progression, et revient après une pause sans être puni.*
 
-### 🏗️ Finaliser le MVP (Étape 7)
+### 🏗️ Finaliser le MVP
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
-| ☐ | **Premier build EAS mobile** *— TestFlight (iOS) + Play Internal (Android)* | **P0** | ☐ TODO |
-| ☐ | **Tests E2E Maestro** *— Mobile : onboarding, création deck, session review, fin de session* | **P1** | ☐ TODO |
 | ☐ | **Landing page publique** *— Next.js — SEO, waitlist email, screenshots, CTA* | **P0** | ☐ TODO |
-| ☐ | **Fiche App Store + Play Store** *— Screenshots, description, catégorie Éducation* | **P0** | ☐ TODO |
 | 🔄 | **Bug fixes + polish final** *— Edge cases, crash reports, performance audit* | **P0** | 🔄 WIP |
 | ✅ | **Tests E2E Playwright (web)** *— Auth redirect, smoke tests* | **P1** | ✅ Done |
 | ✅ | **CI GitHub Actions** *— Typecheck, lint, test, Docker build, E2E* | **P0** | ✅ Done |
 | ✅ | **Docker build web** *— Image standalone Next.js testée en production* | **P0** | ✅ Done |
 
-### 📱 Onboarding (< 60 secondes)
+### 🚀 Onboarding (< 60 secondes)
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
-| ✅ | **Flow onboarding mobile** *— Choix matière → objectif quotidien → date d'examen → dashboard* | **P0** | ✅ Done |
-| ✅ | **Flow onboarding web** *— Même flux adapté responsive (4 étapes + choix deck démo)* | **P1** | ✅ Done |
+| ✅ | **Flow onboarding web** *— Matière → objectif quotidien → date d'examen → deck démo → dashboard* | **P0** | ✅ Done |
 | ✅ | **Deck démo par matière** *— Médecine, Droit, Langues, Sciences — 5 cartes chacun* | **P0** | ✅ Done |
 | ☐ | **Session test sans compte** *— Pattern Duolingo : valeur avant inscription (US-003)* | **P1** | ☐ TODO |
 
@@ -44,19 +39,18 @@ Chaque feature est ancrée dans la science cognitive et l'analyse concurrentiell
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
-| ☐ | **Intégration Stripe / RevenueCat** *— Abonnement Pro 4,99 €/mois, gestion iOS + Android + web* | **P0** | ☐ TODO |
+| ☐ | **Intégration Stripe (web)** *— Abonnement Pro 4,99 €/mois, checkout + webhooks* | **P0** | ☐ TODO |
 | ☐ | **Gate freemium IA** *— 3 decks IA/mois en gratuit, compteur + message upgrade* | **P0** | ☐ TODO |
 | ☐ | **Écran comparaison Gratuit vs Pro** *— 2 colonnes, bénéfices clairs, bouton « Non merci » visible* | **P0** | ☐ TODO |
 | ☐ | **Gestion abonnement** *— Statut, prochaine facturation, annulation en 2 taps* | **P1** | ☐ TODO |
 
-### 🔔 Notifications + Anti-abandon
+### 🔔 Anti-abandon
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
-| ☐ | **Notifications push mobile** *— Rappel quotidien configurable (défaut 19h), message bienveillant* | **P0** | ☐ TODO |
 | ✅ | **Écran de retour après absence** *— Message chaleureux + session courte 10 min proposée (US-070)* | **P0** | ✅ Done |
 | ✅ | **Réintroduction progressive** *— J1→J5 augmentation graduelle avant retour au flux normal* | **P0** | ✅ Done |
-| ☐ | **Limite notifications** *— Après 7j sans session : 1 notif max puis silence* | **P1** | ☐ TODO |
+| ☐ | **Rappel email hebdomadaire** *— Email bienveillant si inactivité > 5j (option opt-out)* | **P1** | ☐ TODO |
 
 ### 🧪 Beta fermée PASS
 
@@ -93,7 +87,7 @@ Chaque feature est ancrée dans la science cognitive et l'analyse concurrentiell
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
-| ☐ | **Tracking temps de réponse** *— Mesure le temps entre affichage réponse et tap sur bouton* | **P0** | ☐ TODO |
+| ☐ | **Tracking temps de réponse** *— Mesure le temps entre affichage réponse et clic sur bouton* | **P0** | ☐ TODO |
 | ☐ | **Détection de réponses réflexes** *— Si temps < 1s pendant 5+ cartes → alerte douce* | **P0** | ☐ TODO |
 | ☐ | **Suggestion d'arrêt bienveillante** *— « Ta concentration baisse — reprends demain matin ? »* | **P0** | ☐ TODO |
 | ☐ | **Tracking taux Su anormalement élevé** *— Si > 95% Su sur 20+ cartes → suggestion de passer en mode quiz* | **P1** | ☐ TODO |
@@ -111,9 +105,8 @@ Chaque feature est ancrée dans la science cognitive et l'analyse concurrentiell
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
-| ✅ | **Google SSO** *— Web + Mobile (Supabase OAuth + expo-web-browser)* | **P0** | ✅ Done |
-| ✅ | **Apple SSO** *— Web + Mobile iOS* | **P0** | ✅ Done |
-| ✅ | **Page profil mobile** *— Streak, reviews, rétention %, maîtrise, sessions récentes, logout* | **P1** | ✅ Done |
+| ✅ | **Google SSO** *— Supabase OAuth côté web* | **P0** | ✅ Done |
+| ✅ | **Apple SSO** *— Web (Supabase OAuth)* | **P0** | ✅ Done |
 | ✅ | **Page profil web** *— Heatmap 12 semaines, bar chart 7 jours, rétention, maîtrise, sessions* | **P1** | ✅ Done |
 
 ---
@@ -122,7 +115,7 @@ Chaque feature est ancrée dans la science cognitive et l'analyse concurrentiell
 
 > Au-delà des flashcards · Examens blancs + Coach + Promo · ETA : +3-4 mois après V1
 
-*Mnemo passe de « app de flashcards avec de l'IA » à « plateforme d'apprentissage complète ». Les examens blancs calibrés par fac, le coach adaptatif, et les decks de promo sont les 3 features qui créent un moat réel. Chaque feature ramène vers le core loop SRS.*
+*Mnemo passe de « app de flashcards avec de l'IA » à « plateforme d'apprentissage complète ». Les examens blancs calibrés par fac, le coach adaptatif, et les decks de promo sont les 3 features qui créent un moat réel.*
 
 ### 📝 Examens blancs IA calibrés par fac
 
@@ -151,7 +144,7 @@ Chaque feature est ancrée dans la science cognitive et l'analyse concurrentiell
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
 | ☐ | **Création de groupe / promo** *— L'étudiant crée ou rejoint sa promo (lien d'invitation)* | **P0** | ☐ TODO |
-| ☐ | **Partage de deck avec la promo** *— 1 tap pour partager un deck généré avec son groupe* | **P0** | ☐ TODO |
+| ☐ | **Partage de deck avec la promo** *— 1 clic pour partager un deck généré avec son groupe* | **P0** | ☐ TODO |
 | ☐ | **Votes qualité par carte** *— Chaque utilisateur peut voter utile / pas utile / erreur sur chaque carte* | **P0** | ☐ TODO |
 | ☐ | **Auto-amélioration des decks** *— Cartes avec taux d'échec anormal → flaggées et reformulées par l'IA* | **P1** | ☐ TODO |
 | ☐ | **Deck « best of promo »** *— Les cartes les mieux notées remontent — curation algorithmique* | **P1** | ☐ TODO |
@@ -170,8 +163,7 @@ Chaque feature est ancrée dans la science cognitive et l'analyse concurrentiell
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
-| ☐ | **Enregistrement cours en amphi** *— Bouton record en arrière-plan, upload auto sur R2* | **P1** | ☐ TODO |
-| ☐ | **Import fichiers audio/vidéo** *— MP3, M4A, MP4, MOV — limite 2h gratuit / 4h Pro* | **P1** | ☐ TODO |
+| ☐ | **Import fichiers audio/vidéo** *— MP3, M4A, MP4, MOV via drag-drop web — limite 2h gratuit / 4h Pro* | **P1** | ☐ TODO |
 | ☐ | **Transcription Gemini multimodal** *— Audio → texte via Gemini 3 Flash, FR/EN/ES/DE* | **P0** | ☐ TODO |
 | ☐ | **Correction de transcription** *— Termes à faible confiance surlignés, édition inline* | **P1** | ☐ TODO |
 | ☐ | **Résumé structuré par chapitre** *— Résumé IA des concepts clés depuis le cours source, avant les cartes* | **P1** | ☐ TODO |
@@ -198,7 +190,6 @@ Chaque feature est ancrée dans la science cognitive et l'analyse concurrentiell
 | ☐ | **Import Quizlet** *— Migration en 1 clic des sets Quizlet existants* | **P1** | ☐ TODO |
 | ☐ | **Image occlusion avancée** *— Multi-zones, formes libres, zoom — dealbreaker pour PASS* | **P0** | ☐ TODO |
 | ☐ | **LaTeX natif pour les maths** *— Rendu KaTeX dans les cartes (recto + verso)* | **P1** | ☐ TODO |
-| ☐ | **Sync offline robuste** *— MMKV queue + conflict resolution + indicateur de sync* | **P0** | ☐ TODO |
 
 ---
 
@@ -206,7 +197,7 @@ Chaque feature est ancrée dans la science cognitive et l'analyse concurrentiell
 
 > Effet réseau + profil de compétences · ETA : +2-3 mois après V2
 
-*Créer l'effet réseau qui rend Mnemo viral dans les promos PASS. Plus il y a d'utilisateurs dans une promo, meilleur est le deck collectif, plus ça attire de nouveaux utilisateurs. Le profil de compétences vérifiable transforme les données FSRS en monnaie sociale.*
+*Créer l'effet réseau qui rend Mnemo viral dans les promos PASS. Plus il y a d'utilisateurs dans une promo, meilleur est le deck collectif, plus ça attire de nouveaux utilisateurs.*
 
 ### 🏆 Profil de compétences vérifiable
 
@@ -237,7 +228,6 @@ Chaque feature est ancrée dans la science cognitive et l'analyse concurrentiell
 |---|---|---|---|
 | ☐ | **Audio overview podcast** *— Résumé audio 5-10 min d'un chapitre (TTS Gemini ou ElevenLabs)* | **P1** | ☐ TODO |
 | ☐ | **Écoute + questions de rappel** *— Toutes les 10 min : 2-3 questions retrieval practice intégrées dans l'audio* | **P1** | ☐ TODO |
-| ☐ | **Mode « révise en marchant »** *— Audio dans les transports → flashcards automatiquement quand tu t'assieds* | **P2** | ☐ TODO |
 
 ### 🔬 Mnemo Scholar
 
@@ -245,7 +235,7 @@ Chaque feature est ancrée dans la science cognitive et l'analyse concurrentiell
 |---|---|---|---|
 | ☐ | **Intégration PubMed / arXiv / HAL** *— Enrichissement des cartes avec les dernières publications scientifiques pertinentes* | **P1** | ☐ TODO |
 | ☐ | **Lien source scientifique sur chaque carte** *— Citation cliquable vers l'article d'origine* | **P1** | ☐ TODO |
-| ☐ | **Alerte mise à jour scientifique** *— Si un article récent contredit une carte existante → notification* | **P2** | ☐ TODO |
+| ☐ | **Alerte mise à jour scientifique** *— Si un article récent contredit une carte existante → notification email* | **P2** | ☐ TODO |
 
 ---
 
@@ -332,9 +322,9 @@ Chaque feature est ancrée dans la science cognitive et l'analyse concurrentiell
 
 ---
 
-## Annexe — Features déjà implémentées (avant V1.0)
+## Annexe — Features web déjà implémentées (socle V1.0)
 
-Ces features sont le socle technique qui précède la V1.0. Toutes validées par inspection du code source au 2026-04-17.
+Validées par inspection du code source au 2026-04-17.
 
 ### Core FSRS & révision
 
@@ -343,17 +333,16 @@ Ces features sont le socle technique qui précède la V1.0. Toutes validées par
 - ✅ **Queue prioritaire FSRS** *— `sortCardsByPriority` (overdue → due → new, 1:5)*
 - ✅ **Catch-up après absence** *— `selectCatchupCards`, cap à 30 cartes*
 
-### Auth & comptes
+### Auth & comptes (web)
 
 - ✅ **Supabase Auth email** *— Signup, login, callback OAuth*
-- ✅ **Google SSO** *— Web + Mobile*
-- ✅ **Apple SSO** *— Web + Mobile iOS*
-- ✅ **Protection routes web** *— `proxy.ts` (Next.js 16)*
-- ✅ **Middleware Expo** *— `AuthGuard` dans `_layout.tsx`*
+- ✅ **Google SSO web** *— Supabase OAuth + redirection auth callback*
+- ✅ **Apple SSO web** *— Supabase OAuth*
+- ✅ **Protection routes** *— `apps/web/src/proxy.ts` (Next.js 16)*
 
 ### CRUD & données
 
-- ✅ **CRUD decks & cards** *— Web (RSC) + Mobile (React Query)*
+- ✅ **CRUD decks & cards web** *— RSC pour fetch + Client Components + `router.refresh()`*
 - ✅ **Types Supabase générés** *— [packages/shared/src/types/database.ts](packages/shared/src/types/database.ts)*
 - ✅ **RLS policies** *— Un user ne voit que ses données*
 - ✅ **Seed de dev** *— test@mnemo.dev / Test1234!*
@@ -368,13 +357,12 @@ Ces features sont le socle technique qui précède la V1.0. Toutes validées par
 - ✅ **Fallback clé user → clé plateforme**
 - ✅ **Rate limiting PostgreSQL** *— `check_ai_rate_limit()` RPC (10 req/h)*
 
-### Gamification & stats
+### Gamification & stats (web)
 
 - ✅ **Streak quotidien** *— Calcul via historique reviews, persisté*
 - ✅ **XP basés sur stabilité FSRS** *— `calculateXP()`*
-- ✅ **Dashboard web & mobile** *— Streak, objectif, maîtrise par deck*
-- ✅ **Page profil mobile** *— Streak, rétention, maîtrise, logout*
-- ✅ **Page profil web** *— Heatmap 12 semaines, bar chart 7j, rétention*
+- ✅ **Dashboard web** *— Streak, objectif, maîtrise par deck*
+- ✅ **Page profil web** *— Heatmap 12 semaines, bar chart 7j, rétention, maîtrise, sessions*
 - ✅ **Streak freeze** *— `shouldFreezeStreak()` utility*
 - ✅ **Mastery calculation** *— [packages/shared/src/utils/mastery.ts](packages/shared/src/utils/mastery.ts)*
 
@@ -389,6 +377,6 @@ Ces features sont le socle technique qui précède la V1.0. Toutes validées par
 - ✅ **40 tests unitaires** *— Vitest (cloze, streak, scheduler, xp, mastery)*
 - ✅ **Tests E2E Playwright** *— Auth redirect, smoke*
 - ✅ **CI GitHub Actions** *— Typecheck, lint, test, Docker build, E2E*
-- ✅ **PostHog analytics** *— Web + Mobile*
+- ✅ **PostHog analytics web** *— `posthog-js`*
 - ✅ **Docker build production** *— Image standalone Next.js*
-- ✅ **Turborepo monorepo** *— apps/mobile, apps/web, packages/shared*
+- ✅ **Turborepo monorepo** *— apps/web, packages/shared (apps/mobile gelé)*

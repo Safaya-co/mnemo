@@ -34,17 +34,21 @@ type Stats = {
 
 const REFLEX_THRESHOLD_MS = 1000;
 const REFLEX_ALERT_COUNT = 5;
+const EASY_ALERT_MIN_CARDS = 20;
+const EASY_ALERT_THRESHOLD = 0.95;
 
 export function ReviewSession({
   cards,
   deckId,
   userId,
   isCatchup,
+  targetRetention,
 }: {
   cards: Card[];
   deckId: string;
   userId: string;
   isCatchup: boolean;
+  targetRetention?: number;
 }) {
   const router = useRouter();
   const supabase = createClient();
@@ -65,6 +69,8 @@ export function ReviewSession({
   const [startedAt] = useState(() => Date.now());
   const [flippedAt, setFlippedAt] = useState<number | null>(null);
   const [reflexAlert, setReflexAlert] = useState(false);
+  const [easyAlert, setEasyAlert] = useState(false);
+  const [wasSure, setWasSure] = useState(false);
   const [animating, setAnimating] = useState(false);
   const [explainCardId, setExplainCardId] = useState<string | null>(null);
 
@@ -103,14 +109,30 @@ export function ReviewSession({
 
       const reviewedAt = new Date();
       const responseTimeMs = flippedAt !== null ? Date.now() - flippedAt : null;
-      const newFsrsState = scheduleCard(currentCard, rating, reviewedAt);
+      const newFsrsState = scheduleCard(currentCard, rating, reviewedAt, targetRetention);
       const isCorrect = rating !== 'again';
       const xp = calculateXP(currentCard, rating);
 
+      // Hypercorrection boost : si l'user était sûr et s'est trompé
+      const hypercorrection = wasSure && rating === 'again';
+      const newPriorityBoost = hypercorrection
+        ? (currentCard.priority_boost ?? 0) + 1
+        : rating === 'good'
+          ? 0 // reset si bien su
+          : currentCard.priority_boost ?? 0;
+
       // Fire-and-forget API calls
-      updateCard(supabase as never, currentCard.id, { fsrs_state: newFsrsState }).catch(
+      updateCard(supabase as never, currentCard.id, {
+        fsrs_state: newFsrsState,
+        priority_boost: newPriorityBoost,
+      }).catch(
         (e) => console.error('Failed to update card:', e?.message ?? JSON.stringify(e)),
       );
+
+      // Hypercorrection : auto-ouvrir le tuteur pour l'explication renforcée
+      if (hypercorrection) {
+        setExplainCardId(currentCard.id);
+      }
       createReview(supabase as never, {
         card_id: currentCard.id,
         user_id: userId,
@@ -157,6 +179,18 @@ export function ReviewSession({
         setReflexAlert(true);
       }
 
+      // Alerte « trop facile » si > 95% de Su sur 20+ cartes
+      const goodRatio =
+        (newStats.reviewed - newStats.againCount - newStats.hardCount) /
+        newStats.reviewed;
+      if (
+        newStats.reviewed >= EASY_ALERT_MIN_CARDS &&
+        goodRatio > EASY_ALERT_THRESHOLD &&
+        !easyAlert
+      ) {
+        setEasyAlert(true);
+      }
+
       const isLast = idx >= cards.length - 1;
 
       if (isLast) {
@@ -182,10 +216,12 @@ export function ReviewSession({
       setTimeout(() => {
         setIdx((i) => i + 1);
         setPhase('front');
+        setWasSure(false);
+        setFlippedAt(null);
         setAnimating(false);
       }, 200);
     },
-    [currentCard, phase, animating, stats, idx, cards.length, supabase, userId, ensureSession, flippedAt, reflexAlert],
+    [currentCard, phase, animating, stats, idx, cards.length, supabase, userId, ensureSession, flippedAt, reflexAlert, easyAlert, targetRetention, wasSure],
   );
 
   if (phase === 'done') {
@@ -363,6 +399,31 @@ export function ReviewSession({
         </div>
       ) : null}
 
+      {/* Alerte « trop facile » — suggérer d'ajouter des cartes plus difficiles */}
+      {easyAlert ? (
+        <div className="mx-6 mb-4 flex items-start gap-3 rounded-xl border border-purple-200 bg-purple-50 px-4 py-3">
+          <span className="text-lg">🎯</span>
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-purple-900">
+              Ces cartes semblent trop faciles pour toi
+            </p>
+            <p className="mt-0.5 text-xs text-purple-800">
+              {Math.round(((stats.reviewed - stats.againCount - stats.hardCount) / stats.reviewed) * 100)}%
+              de réussite — tu peux augmenter la difficulté en ajoutant des cartes plus
+              complexes, ou monter la rétention cible dans tes paramètres.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setEasyAlert(false)}
+            className="text-purple-400 hover:text-purple-600"
+            aria-label="Ignorer"
+          >
+            ✕
+          </button>
+        </div>
+      ) : null}
+
       {/* Alerte fatigue cognitive / réponses réflexes */}
       {reflexAlert ? (
         <div className="mx-6 mb-4 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
@@ -432,14 +493,36 @@ export function ReviewSession({
                   {currentCard.back}
                 </p>
               )}
+
+              {currentCard.source_text ? (
+                <details className="mt-6 rounded-lg border border-gray-100 bg-gray-50">
+                  <summary className="cursor-pointer px-4 py-2 text-xs font-semibold text-gray-500 hover:text-gray-700">
+                    📖 Extrait du cours d&apos;origine
+                  </summary>
+                  <p className="px-4 pb-3 text-sm italic text-gray-600">
+                    « {currentCard.source_text} »
+                  </p>
+                </details>
+              ) : null}
             </div>
           )}
         </div>
       </div>
 
-      {/* Bouton « Pourquoi ? » (Pro-only) */}
+      {/* Actions secondaires : J'étais sûr + Pourquoi ? */}
       {phase === 'back' ? (
-        <div className="flex justify-center pb-2">
+        <div className="flex items-center justify-center gap-5 pb-2">
+          <label className="flex cursor-pointer items-center gap-2 text-xs text-gray-500 hover:text-gray-800 transition-colors">
+            <input
+              type="checkbox"
+              checked={wasSure}
+              onChange={(e) => setWasSure(e.target.checked)}
+              className="h-3.5 w-3.5 accent-indigo-600"
+              disabled={animating}
+            />
+            <span>J&apos;étais sûr de ma réponse</span>
+          </label>
+          <span className="text-gray-300">·</span>
           <button
             type="button"
             onClick={() => setExplainCardId(currentCard.id)}
@@ -449,6 +532,11 @@ export function ReviewSession({
             💡 Pourquoi ?
           </button>
         </div>
+      ) : null}
+      {wasSure && phase === 'back' ? (
+        <p className="mb-2 text-center text-[11px] text-indigo-600">
+          Si tu cliques « Pas su », le tuteur t&apos;expliquera et cette carte reviendra plus tôt.
+        </p>
       ) : null}
 
       {/* Rating buttons */}

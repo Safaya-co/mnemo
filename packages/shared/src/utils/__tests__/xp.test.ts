@@ -13,6 +13,9 @@ const makeCard = (stability: number | null = null): Card => ({
   fsrs_state: stability !== null
     ? { stability, difficulty: 5, elapsed_days: 0, scheduled_days: 1, reps: 1, lapses: 0, state: 'Review' as const, last_review: new Date().toISOString() }
     : null,
+  priority_boost: 0,
+  source_text: null,
+  source_page: null,
   created_at: new Date().toISOString(),
 });
 

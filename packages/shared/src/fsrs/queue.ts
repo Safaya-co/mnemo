@@ -15,20 +15,26 @@ function getCardPriority(card: Card, now: Date): CardPriority {
 
 /**
  * Trie les cartes par priorité de révision :
- * overdue (stabilité croissante) → due → new
+ * boost > 0 (en tête) → overdue (stabilité croissante) → due → new
  * Intercale 1 nouvelle carte pour 5 révisions.
  */
 export function sortCardsByPriority(cards: Card[], now: Date = new Date()): Card[] {
-  const overdue = cards
+  const boostedCards = cards
+    .filter((c) => (c.priority_boost ?? 0) > 0)
+    .sort((a, b) => (b.priority_boost ?? 0) - (a.priority_boost ?? 0));
+
+  const normalCards = cards.filter((c) => (c.priority_boost ?? 0) === 0);
+
+  const overdue = normalCards
     .filter((c) => getCardPriority(c, now) === 'overdue')
     .sort((a, b) => (a.fsrs_state?.stability ?? 0) - (b.fsrs_state?.stability ?? 0));
 
-  const due = cards.filter((c) => getCardPriority(c, now) === 'due');
-  const newCards = cards.filter((c) => getCardPriority(c, now) === 'new');
+  const due = normalCards.filter((c) => getCardPriority(c, now) === 'due');
+  const newCards = normalCards.filter((c) => getCardPriority(c, now) === 'new');
 
   // Intercaler les nouvelles cartes : 1 nouvelle pour 5 révisions
   const reviews = [...overdue, ...due];
-  const result: Card[] = [];
+  const result: Card[] = [...boostedCards];
   let newIndex = 0;
 
   for (let i = 0; i < reviews.length; i++) {

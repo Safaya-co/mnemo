@@ -32,6 +32,7 @@ export type GeneratedCard = {
   type: 'basic' | 'cloze';
   front: string;
   back: string;
+  source_text?: string;
 };
 
 const SYSTEM_PROMPT = `Tu es un expert en création de flashcards pour étudiants en médecine et en sciences.
@@ -39,6 +40,7 @@ const SYSTEM_PROMPT = `Tu es un expert en création de flashcards pour étudiant
 
 Règles :
 - Chaque flashcard a un "front" (question concise) et un "back" (réponse courte mais complète).
+- Chaque flashcard a un "source_text" : un extrait EXACT (1-2 phrases) du texte source d'où provient la carte. Ancre chaque carte dans son passage d'origine.
 - Les questions doivent tester un concept unique et être formulées clairement.
 - Utilise le type "basic" pour les questions/réponses classiques.
 - Utilise le type "cloze" pour les textes à trous : le front contient le texte avec {{c1::mot_caché}} et le back contient le mot caché.
@@ -50,8 +52,8 @@ Règles :
 Tu dois répondre UNIQUEMENT avec un objet JSON valide, sans texte avant ni après :
 {
   "cards": [
-    { "type": "basic", "front": "Question ?", "back": "Réponse." },
-    { "type": "cloze", "front": "Le {{c1::cœur}} est un organe musculaire creux.", "back": "cœur" }
+    { "type": "basic", "front": "Question ?", "back": "Réponse.", "source_text": "Extrait du cours d'origine." },
+    { "type": "cloze", "front": "Le {{c1::cœur}} est un organe musculaire creux.", "back": "cœur", "source_text": "Le cœur est un organe musculaire creux situé dans le médiastin." }
   ]
 }`;
 
@@ -95,7 +97,7 @@ async function callGemini(
 
 /**
  * JSON Schema imposé à OpenAI/Mistral via structured output.
- * Garantit le format exact { cards: [{ type, front, back }] }.
+ * Garantit le format exact { cards: [{ type, front, back, source_text }] }.
  */
 const CARDS_JSON_SCHEMA = {
   type: 'json_schema' as const,
@@ -113,8 +115,9 @@ const CARDS_JSON_SCHEMA = {
               type: { type: 'string', enum: ['basic', 'cloze'] },
               front: { type: 'string' },
               back: { type: 'string' },
+              source_text: { type: 'string' },
             },
-            required: ['type', 'front', 'back'],
+            required: ['type', 'front', 'back', 'source_text'],
             additionalProperties: false,
           },
         },
@@ -188,6 +191,9 @@ function parseCards(text: string): GeneratedCard[] {
       type: c['type'] as 'basic' | 'cloze',
       front: c['front']!.trim(),
       back: c['back']!.trim(),
+      ...(typeof c['source_text'] === 'string' && c['source_text'].trim()
+        ? { source_text: c['source_text'].trim() }
+        : {}),
     }));
 
   if (cards.length === 0) {

@@ -218,6 +218,7 @@ export async function POST(request: NextRequest) {
       back: card.back,
       ai_generated: true,
       ai_verified: false,
+      ...(card.source_text ? { source_text: card.source_text } : {}),
     }));
 
     const { data: insertedCards, error: insertError } = await supabase

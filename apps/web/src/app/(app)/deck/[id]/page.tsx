@@ -1,12 +1,13 @@
 import Link from 'next/link';
-import type { Route } from 'next';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getDeckById, getCardsByDeck } from '@mnemo/shared/api';
+import { getNextReviewDate } from '@mnemo/shared/fsrs';
 import { NewCardForm } from './new-card-form';
 import { CardItem } from './card-item';
 import { GenerateCardsForm } from './generate-cards-form';
 import { VerifyAllButton } from './verify-all-button';
+import { ReviewLauncher } from './review-launcher';
 
 export default async function DeckPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -21,6 +22,12 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
   const unverifiedAICardIds = cards
     .filter((c) => c.ai_generated && !c.ai_verified)
     .map((c) => c.id);
+
+  const now = new Date();
+  const dueCount = cards.filter((c) => {
+    if (!c.fsrs_state || c.fsrs_state.reps === 0) return true;
+    return getNextReviewDate(c.fsrs_state).getTime() <= now.getTime();
+  }).length;
 
   return (
     <div className="max-w-4xl mx-auto p-8">
@@ -37,12 +44,7 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
           <p className="text-gray-400 text-xs mt-1">{cards.length} carte{cards.length !== 1 ? 's' : ''}</p>
         </div>
         {cards.length > 0 ? (
-          <Link
-            href={`/review/${id}` as Route}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors"
-          >
-            Réviser
-          </Link>
+          <ReviewLauncher deckId={id} dueCount={dueCount} />
         ) : null}
       </div>
 

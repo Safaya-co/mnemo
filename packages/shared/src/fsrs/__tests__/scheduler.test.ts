@@ -12,6 +12,9 @@ const makeCard = (overrides: Partial<Card> = {}): Card => ({
   ai_generated: false,
   ai_verified: false,
   fsrs_state: null,
+  priority_boost: 0,
+  source_text: null,
+  source_page: null,
   created_at: new Date().toISOString(),
   ...overrides,
 });

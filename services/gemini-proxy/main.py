@@ -32,6 +32,7 @@ class Card(BaseModel):
     type: str
     front: str
     back: str
+    source_text: str | None = None
 
 
 class GenerateResponse(BaseModel):
@@ -54,8 +55,9 @@ CARD_SCHEMA = types.Schema(
                     ),
                     "front": types.Schema(type=types.Type.STRING),
                     "back": types.Schema(type=types.Type.STRING),
+                    "source_text": types.Schema(type=types.Type.STRING),
                 },
-                required=["type", "front", "back"],
+                required=["type", "front", "back", "source_text"],
             ),
         ),
     },
@@ -112,6 +114,7 @@ async def generate(req: GenerateRequest):
             type=c["type"],
             front=str(c["front"]).strip(),
             back=str(c["back"]).strip(),
+            source_text=str(c.get("source_text")).strip() if c.get("source_text") else None,
         )
         for c in raw_cards
         if isinstance(c, dict) and c.get("front") and c.get("back") and c.get("type") in ("basic", "cloze")

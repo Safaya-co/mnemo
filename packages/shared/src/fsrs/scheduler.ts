@@ -3,8 +3,25 @@ import type { Card, ReviewRating } from '../types/index';
 import type { FSRSState } from '../types/fsrs-state';
 import { FSRS_DEFAULTS } from '../constants/index';
 
-const params = generatorParameters({ request_retention: FSRS_DEFAULTS.TARGET_RETENTION });
-const f = fsrs(params);
+const defaultParams = generatorParameters({
+  request_retention: FSRS_DEFAULTS.TARGET_RETENTION,
+});
+const defaultFsrs = fsrs(defaultParams);
+
+// Cache des instances FSRS par rétention cible (évite de recréer à chaque review)
+const fsrsCache = new Map<number, ReturnType<typeof fsrs>>();
+
+function getFsrs(targetRetention?: number): ReturnType<typeof fsrs> {
+  if (!targetRetention || targetRetention === FSRS_DEFAULTS.TARGET_RETENTION) {
+    return defaultFsrs;
+  }
+  const clamped = Math.max(0.5, Math.min(0.99, targetRetention));
+  const cached = fsrsCache.get(clamped);
+  if (cached) return cached;
+  const instance = fsrs(generatorParameters({ request_retention: clamped }));
+  fsrsCache.set(clamped, instance);
+  return instance;
+}
 
 // Mapping string → State enum (ts-fsrs)
 const STATE_MAP: Record<FSRSState['state'], State> = {
@@ -41,8 +58,16 @@ export function ratingToGrade(rating: ReviewRating): Grade {
 /**
  * Calcule le prochain état FSRS d'une carte après une révision.
  * Retourne le nouvel état à persister en base.
+ *
+ * @param targetRetention Optionnel (0.5-0.99). Permet à un user Pro d'ajuster
+ *                        la rétention cible (85% pour sprints intensifs, 95% pour examen).
  */
-export function scheduleCard(card: Card, rating: ReviewRating, reviewedAt: Date): FSRSState {
+export function scheduleCard(
+  card: Card,
+  rating: ReviewRating,
+  reviewedAt: Date,
+  targetRetention?: number,
+): FSRSState {
   const fsrsCard = card.fsrs_state
     ? {
         due: new Date(card.fsrs_state.last_review ?? reviewedAt),
@@ -60,7 +85,8 @@ export function scheduleCard(card: Card, rating: ReviewRating, reviewedAt: Date)
     : createEmptyCard(reviewedAt);
 
   const grade = ratingToGrade(rating);
-  const result = f.repeat(fsrsCard, reviewedAt);
+  const instance = getFsrs(targetRetention);
+  const result = instance.repeat(fsrsCard, reviewedAt);
   const scheduled = result[grade].card;
 
   return {

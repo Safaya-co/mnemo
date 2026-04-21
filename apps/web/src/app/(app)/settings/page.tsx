@@ -3,9 +3,10 @@ import type { Route } from 'next';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getUser } from '@mnemo/shared/api';
-import { DAILY_GOAL_DEFAULT } from '@mnemo/shared/constants';
+import { DAILY_GOAL_DEFAULT, FSRS_DEFAULTS } from '@mnemo/shared/constants';
 import { ApiKeysManager } from './api-keys-manager';
 import { DailyGoalSetting } from './daily-goal-setting';
+import { RetentionSetting } from './retention-setting';
 
 export default async function SettingsPage() {
   const supabase = await createClient();
@@ -16,6 +17,17 @@ export default async function SettingsPage() {
 
   const profile = await getUser(supabase as never, user.id).catch(() => null);
   const dailyGoal = profile?.daily_goal ?? DAILY_GOAL_DEFAULT;
+
+  const fsrsParams = profile?.fsrs_params ?? null;
+  const retention =
+    typeof fsrsParams?.['target_retention'] === 'number'
+      ? (fsrsParams['target_retention'] as number)
+      : FSRS_DEFAULTS.TARGET_RETENTION;
+
+  const { data: isProRaw } = await supabase.rpc('is_pro_user', {
+    p_user_id: user.id,
+  });
+  const isPro = Boolean(isProRaw);
 
   return (
     <div className="max-w-3xl mx-auto p-8 space-y-10">
@@ -34,6 +46,20 @@ export default async function SettingsPage() {
           sur le dashboard pour garder le rythme.
         </p>
         <DailyGoalSetting userId={user.id} initialGoal={dailyGoal} />
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold mb-2">Rétention cible</h2>
+        <p className="text-sm text-gray-500 mb-5">
+          Plus le pourcentage est élevé, plus FSRS te montrera souvent les cartes pour
+          maintenir ta mémoire. 90% est le défaut recommandé.
+        </p>
+        <RetentionSetting
+          userId={user.id}
+          initialRetention={retention}
+          initialFsrsParams={fsrsParams}
+          isPro={isPro}
+        />
       </section>
 
       <section>

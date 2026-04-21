@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
     // Récupérer la carte + vérifier que l'user y a accès
     const { data: card, error: cardError } = await supabase
       .from('cards')
-      .select('id, front, back, decks!inner(user_id)')
+      .select('id, front, back, source_text, decks!inner(user_id)')
       .eq('id', cardId)
       .single();
 
@@ -40,6 +40,7 @@ export async function POST(request: NextRequest) {
       id: string;
       front: string;
       back: string;
+      source_text: string | null;
       decks: { user_id: string };
     };
 
@@ -114,7 +115,11 @@ export async function POST(request: NextRequest) {
     const result = await explainCard(
       providerConfig,
       apiKey,
-      { front: cardData.front, back: cardData.back },
+      {
+        front: cardData.front,
+        back: cardData.back,
+        ...(cardData.source_text ? { source_text: cardData.source_text } : {}),
+      },
     );
     const durationMs = Date.now() - startTime;
 

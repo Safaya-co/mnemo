@@ -30,7 +30,7 @@ export async function signup(formData: FormData) {
     redirect(`/signup?error=${encodeURIComponent(error.message)}`);
   }
 
-  redirect('/dashboard');
+  redirect('/onboarding');
 }
 
 export async function logout() {

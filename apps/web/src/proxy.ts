@@ -32,6 +32,7 @@ export async function proxy(request: NextRequest) {
     request.nextUrl.pathname.startsWith('/review') ||
     request.nextUrl.pathname.startsWith('/settings') ||
     request.nextUrl.pathname.startsWith('/profile') ||
+    request.nextUrl.pathname.startsWith('/onboarding') ||
     request.nextUrl.pathname.startsWith('/deck');
 
   const isAuthRoute =

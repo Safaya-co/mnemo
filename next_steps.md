@@ -2,21 +2,23 @@
 
 **De la beta flashcards à l'OS de l'étudiant**
 
-6 versions · 110+ tâches fonctionnelles · Priorisé P0/P1/P2
+6 versions · 130+ tâches · Priorisé P0/P1/P2
 
-> Les tests utilisateurs, beta fermée, recrutement testeurs et sessions d'observation sont dans un document séparé (à venir).
+Chaque feature est ancrée dans la science cognitive et l'analyse concurrentielle.
 
 *Confidentiel — usage interne · Avril 2026*
+
+> Document fusionné à partir de `Next_step_2.md` et `Next_step_3.md`, avec validation des tâches déjà implémentées.
 
 ---
 
 ## V1.0 — MVP Launch
 
-> App fonctionnelle end-to-end · ETA : S20
+> Beta fermée PASS · Objectif : 50 testeurs actifs · ETA : S20
 
-*Le core loop est jouable : un étudiant uploade un PDF, obtient des cartes, révise avec FSRS v6, voit sa progression, et revient après une pause sans être puni.*
+*Le core loop est jouable end-to-end : un étudiant PASS uploade un PDF, obtient des cartes, révise avec FSRS v6, voit sa progression, et revient après une pause sans être puni. L'app est prête pour une beta fermée.*
 
-### 🏗️ Finaliser le MVP
+### 🏗️ Finaliser le MVP (Étape 7)
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
@@ -25,14 +27,17 @@
 | ☐ | **Landing page publique** *— Next.js — SEO, waitlist email, screenshots, CTA* | **P0** | ☐ TODO |
 | ☐ | **Fiche App Store + Play Store** *— Screenshots, description, catégorie Éducation* | **P0** | ☐ TODO |
 | 🔄 | **Bug fixes + polish final** *— Edge cases, crash reports, performance audit* | **P0** | 🔄 WIP |
+| ✅ | **Tests E2E Playwright (web)** *— Auth redirect, smoke tests* | **P1** | ✅ Done |
+| ✅ | **CI GitHub Actions** *— Typecheck, lint, test, Docker build, E2E* | **P0** | ✅ Done |
+| ✅ | **Docker build web** *— Image standalone Next.js testée en production* | **P0** | ✅ Done |
 
 ### 📱 Onboarding (< 60 secondes)
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
 | ✅ | **Flow onboarding mobile** *— Choix matière → objectif quotidien → date d'examen → dashboard* | **P0** | ✅ Done |
-| ☐ | **Flow onboarding web** *— Même flux adapté responsive* | **P1** | ☐ TODO |
-| ☐ | **Deck démo par matière** *— Médecine (anatomie), Droit, Langues, Sciences — 5 cartes chacun* | **P0** | ☐ TODO |
+| ✅ | **Flow onboarding web** *— Même flux adapté responsive (4 étapes + choix deck démo)* | **P1** | ✅ Done |
+| ✅ | **Deck démo par matière** *— Médecine, Droit, Langues, Sciences — 5 cartes chacun* | **P0** | ✅ Done |
 | ☐ | **Session test sans compte** *— Pattern Duolingo : valeur avant inscription (US-003)* | **P1** | ☐ TODO |
 
 ### 💳 Paiement + Freemium
@@ -49,9 +54,17 @@
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
 | ☐ | **Notifications push mobile** *— Rappel quotidien configurable (défaut 19h), message bienveillant* | **P0** | ☐ TODO |
-| ✅ | Écran de retour après absence *— Message chaleureux + session courte 10 min proposée (US-070)* | **P0** | ✅ Done |
-| ✅ | Réintroduction progressive *— J1→J5 augmentation graduelle avant retour au flux normal* | **P0** | ✅ Done |
+| ✅ | **Écran de retour après absence** *— Message chaleureux + session courte 10 min proposée (US-070)* | **P0** | ✅ Done |
+| ✅ | **Réintroduction progressive** *— J1→J5 augmentation graduelle avant retour au flux normal* | **P0** | ✅ Done |
 | ☐ | **Limite notifications** *— Après 7j sans session : 1 notif max puis silence* | **P1** | ☐ TODO |
+
+### 🧪 Beta fermée PASS
+
+| | Tâche | Priorité | Statut |
+|---|---|---|---|
+| ☐ | **Recruter 5-10 étudiants PASS** *— Via groupes Discord/Telegram des facs cibles* | **P0** | ☐ TODO |
+| ☐ | **Sessions d'observation** *— 5 sessions observées (screen recording + entretien)* | **P1** | ☐ TODO |
+| ☐ | **Boucle feedback → itération** *— Cycle hebdo : feedback → priorisation → fix → déploiement* | **P0** | ☐ TODO |
 
 ### 🩺 Templates PASS
 
@@ -92,6 +105,7 @@
 | ☐ | **Objectif quotidien configurable** *— Slider 10/20/30/50 cartes, jauge sur l'écran d'accueil* | **P0** | ☐ TODO |
 | ☐ | **Sessions configurables** *— 5 / 15 / 25 min avec estimation du nombre de cartes* | **P1** | ☐ TODO |
 | ☐ | **Résumé post-session enrichi** *— Cartes, % correct, XP, prochaine session recommandée* | **P1** | ☐ TODO |
+| ☐ | **Rétention cible ajustable** *— Slider 80-95%, suggestion par défaut à 85% (Wilson 2019) pour sprints intensifs* | **P1** | ☐ TODO |
 
 ### 🔐 Auth complète
 
@@ -100,6 +114,7 @@
 | ✅ | **Google SSO** *— Web + Mobile (Supabase OAuth + expo-web-browser)* | **P0** | ✅ Done |
 | ✅ | **Apple SSO** *— Web + Mobile iOS* | **P0** | ✅ Done |
 | ✅ | **Page profil mobile** *— Streak, reviews, rétention %, maîtrise, sessions récentes, logout* | **P1** | ✅ Done |
+| ✅ | **Page profil web** *— Heatmap 12 semaines, bar chart 7 jours, rétention, maîtrise, sessions* | **P1** | ✅ Done |
 
 ---
 
@@ -107,7 +122,7 @@
 
 > Au-delà des flashcards · Examens blancs + Coach + Promo · ETA : +3-4 mois après V1
 
-*Mnemo passe de « app de flashcards avec de l'IA » à « plateforme d'apprentissage complète ». Les examens blancs calibrés par fac, le coach adaptatif, et les decks de promo sont les 3 features qui créent un moat réel.*
+*Mnemo passe de « app de flashcards avec de l'IA » à « plateforme d'apprentissage complète ». Les examens blancs calibrés par fac, le coach adaptatif, et les decks de promo sont les 3 features qui créent un moat réel. Chaque feature ramène vers le core loop SRS.*
 
 ### 📝 Examens blancs IA calibrés par fac
 
@@ -119,6 +134,7 @@
 | ☐ | **Mode examen chronométré** *— Timer 1-1.5 min/QCM, pas de retour en arrière, conditions réelles* | **P0** | ☐ TODO |
 | ☐ | **Analyse post-examen par UE** *— Score par matière + identification des lacunes + ajustement automatique du planning SRS* | **P0** | ☐ TODO |
 | ☐ | **Historique d'examens blancs** *— Progression visible sur plusieurs examens blancs* | **P1** | ☐ TODO |
+| ☐ | **Mode annales commentées** *— Upload annales PDF → IA identifie thèmes récurrents → cartes ciblées automatiquement* | **P1** | ☐ TODO |
 
 ### 🎯 Mnemo Coach — Planning adaptatif
 
@@ -145,28 +161,41 @@
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
-| ☐ | **Mode « Explique-moi le concept »** *— Après révision d'un chapitre, l'IA joue l'élève curieux* | **P1** | ☐ TODO |
+| ☐ | **Mode « Explique-moi le concept »** *— Après révision d'un chapitre, l'IA joue l'élève curieux et pose des questions* | **P1** | ☐ TODO |
 | ☐ | **Questions de suivi adaptatives** *— L'IA pose des questions de plus en plus précises pour identifier les trous* | **P1** | ☐ TODO |
-| ☐ | **Score d'explication** *— L'IA score la qualité de l'explication + identifie les lacunes* | **P2** | ☐ TODO |
-| ☐ | **Conversion lacunes → cartes SRS** *— Les points faibles détectés deviennent des cartes prioritaires* | **P1** | ☐ TODO |
+| ☐ | **Score d'explication** *— L'IA évalue la qualité de l'explication + identifie les lacunes résiduelles* | **P2** | ☐ TODO |
+| ☐ | **Conversion lacunes → cartes SRS** *— Les points faibles détectés deviennent des cartes prioritaires dans le deck* | **P1** | ☐ TODO |
 
-### 🎧 Import audio/vidéo + résumés
+### 🎧 Import audio/vidéo + transcription
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
-| ☐ | **Enregistrement cours en amphi** *— Bouton record, arrière-plan, upload auto sur R2* | **P1** | ☐ TODO |
+| ☐ | **Enregistrement cours en amphi** *— Bouton record en arrière-plan, upload auto sur R2* | **P1** | ☐ TODO |
 | ☐ | **Import fichiers audio/vidéo** *— MP3, M4A, MP4, MOV — limite 2h gratuit / 4h Pro* | **P1** | ☐ TODO |
 | ☐ | **Transcription Gemini multimodal** *— Audio → texte via Gemini 3 Flash, FR/EN/ES/DE* | **P0** | ☐ TODO |
 | ☐ | **Correction de transcription** *— Termes à faible confiance surlignés, édition inline* | **P1** | ☐ TODO |
-| ☐ | **Résumé structuré par chapitre** *— Avant les cartes : résumé IA des concepts clés depuis le cours source* | **P1** | ☐ TODO |
-| ☐ | **Import YouTube** *— Coller un lien → récupérer la transcription → même workflow* | **P2** | ☐ TODO |
+| ☐ | **Résumé structuré par chapitre** *— Résumé IA des concepts clés depuis le cours source, avant les cartes* | **P1** | ☐ TODO |
+| ☐ | **Import YouTube** *— Coller un lien → récupérer la transcription → même workflow que PDF* | **P2** | ☐ TODO |
+
+### 📄 Page Cours — espace de travail intelligent
+
+| | Tâche | Priorité | Statut |
+|---|---|---|---|
+| ☐ | **Viewer de cours** *— Rendu propre du PDF importé, sommaire auto-généré, navigation par chapitre* | **P0** | ☐ TODO |
+| ☐ | **Barre d'outils contextuelle** *— Sélectionner un passage → créer une carte / expliquer / ajouter au résumé / surligner* | **P0** | ☐ TODO |
+| ☐ | **Chat avec le cours** *— Questions en langage naturel, réponses ancrées dans le cours source avec citation cliquable* | **P0** | ☐ TODO |
+| ☐ | **Multi-outputs depuis le cours** *— Flashcards · Résumé · Plan restructuré · Mind map · Fiche mémo · Audio overview · Examen blanc* | **P0** | ☐ TODO |
+| ☐ | **Résumé progressif éditable** *— Construit manuellement ou par IA, réorganisable par drag & drop, exportable en PDF* | **P1** | ☐ TODO |
+| ☐ | **Indicateur de couverture** *— % du cours déjà transformé en flashcards / intégré au résumé* | **P1** | ☐ TODO |
 
 ### 🔧 Technique V2
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
 | ✅ | **Rate limiting IA** *— Rate limiting PostgreSQL (10 req/h par user) via `check_ai_rate_limit()` RPC* | **P0** | ✅ Done |
-| ☐ | **Import Anki (.apkg)** *— Parser + import des decks Anki existants avec scheduling* | **P1** | ☐ TODO |
+| ☐ | **Migration vers rate limiting Redis** *— Queue IA avec rate limiting Redis par utilisateur (scaling)* | **P1** | ☐ TODO |
+| ☐ | **Import Anki (.apkg)** *— Parser + import des decks Anki existants avec scheduling FSRS préservé* | **P1** | ☐ TODO |
+| ☐ | **Import Quizlet** *— Migration en 1 clic des sets Quizlet existants* | **P1** | ☐ TODO |
 | ☐ | **Image occlusion avancée** *— Multi-zones, formes libres, zoom — dealbreaker pour PASS* | **P0** | ☐ TODO |
 | ☐ | **LaTeX natif pour les maths** *— Rendu KaTeX dans les cartes (recto + verso)* | **P1** | ☐ TODO |
 | ☐ | **Sync offline robuste** *— MMKV queue + conflict resolution + indicateur de sync* | **P0** | ☐ TODO |
@@ -177,7 +206,7 @@
 
 > Effet réseau + profil de compétences · ETA : +2-3 mois après V2
 
-*Créer l'effet réseau qui rend Mnemo viral dans les promos PASS. Plus il y a d'utilisateurs dans une promo, meilleur est le deck collectif, plus ça attire de nouveaux utilisateurs.*
+*Créer l'effet réseau qui rend Mnemo viral dans les promos PASS. Plus il y a d'utilisateurs dans une promo, meilleur est le deck collectif, plus ça attire de nouveaux utilisateurs. Le profil de compétences vérifiable transforme les données FSRS en monnaie sociale.*
 
 ### 🏆 Profil de compétences vérifiable
 
@@ -194,23 +223,29 @@
 |---|---|---|---|
 | ☐ | **Leaderboard promo hebdo** *— Classement par rétention mesurée (pas par temps passé), opt-in* | **P1** | ☐ TODO |
 | ☐ | **Défis entre amis** *— « Qui maîtrise le plus de cartes d'anatomie cette semaine ? »* | **P2** | ☐ TODO |
-| ☐ | **Study rooms avec timer partagé** *— Sessions de révision synchronisées avec des amis* | **P2** | ☐ TODO |
+| ☐ | **Study rooms avec timer partagé** *— Sessions de révision synchronisées avec des amis, en temps réel* | **P2** | ☐ TODO |
 
 ### 📈 Analytics avancées
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
-| ☐ | **Mode annales commentées** *— Upload annales PDF → IA identifie thèmes récurrents → cartes ciblées* | **P1** | ☐ TODO |
 | ☐ | **Prédiction de note à l'examen** *— Basée sur les examens blancs + rétention FSRS + historique* | **P2** | ☐ TODO |
-| ☐ | **Rétention cible ajustable** *— 80-95%, avec suggestion 85% pour sprints intensifs (Wilson 2019)* | **P1** | ☐ TODO |
 
 ### 🎙️ Audio learning
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
 | ☐ | **Audio overview podcast** *— Résumé audio 5-10 min d'un chapitre (TTS Gemini ou ElevenLabs)* | **P1** | ☐ TODO |
-| ☐ | **Écoute + questions de rappel** *— Toutes les 10 min : 2-3 questions retrieval practice intégrées* | **P1** | ☐ TODO |
-| ☐ | **Mode « révise en marchant »** *— Audio dans les transports → flashcards quand tu t'assieds* | **P2** | ☐ TODO |
+| ☐ | **Écoute + questions de rappel** *— Toutes les 10 min : 2-3 questions retrieval practice intégrées dans l'audio* | **P1** | ☐ TODO |
+| ☐ | **Mode « révise en marchant »** *— Audio dans les transports → flashcards automatiquement quand tu t'assieds* | **P2** | ☐ TODO |
+
+### 🔬 Mnemo Scholar
+
+| | Tâche | Priorité | Statut |
+|---|---|---|---|
+| ☐ | **Intégration PubMed / arXiv / HAL** *— Enrichissement des cartes avec les dernières publications scientifiques pertinentes* | **P1** | ☐ TODO |
+| ☐ | **Lien source scientifique sur chaque carte** *— Citation cliquable vers l'article d'origine* | **P1** | ☐ TODO |
+| ☐ | **Alerte mise à jour scientifique** *— Si un article récent contredit une carte existante → notification* | **P2** | ☐ TODO |
 
 ---
 
@@ -218,7 +253,7 @@
 
 > Licences prépas, universités, centres de formation · ETA : +6 mois après V2.5
 
-*Mnemo entre dans les institutions. Les prépas PASS paient pour un outil qui suit la progression de leurs étudiants. Les universités intègrent Mnemo à leur LMS.*
+*Mnemo entre dans les institutions. Les prépas PASS paient pour un outil qui suit la progression de leurs étudiants. Les universités intègrent Mnemo à leur LMS. Le pricing passe à du B2B (licence par étudiant ou par établissement).*
 
 ### 🏫 Offre Classe / Promo
 
@@ -260,7 +295,7 @@
 
 > L'infrastructure cognitive complète · Vision long terme
 
-*Mnemo n'est plus une app — c'est le système d'apprentissage qui sait ce que chaque étudiant maîtrise, ce qu'il doit encore apprendre, à quel rythme il progresse, et quel plan lui permettra d'atteindre son objectif.*
+*Mnemo n'est plus une app — c'est le système d'apprentissage qui sait ce que chaque étudiant maîtrise, ce qu'il doit encore apprendre, à quel rythme il progresse, et quel plan lui permettra d'atteindre son objectif. Il s'intègre à tout, il suit l'étudiant sur toute sa scolarité.*
 
 ### 🤖 IA tuteur personnalisé
 
@@ -294,3 +329,66 @@
 | ☐ | **Graph de compétences persistant** *— Toutes les matières, toutes les années, un seul profil* | **P0** | ☐ TODO |
 | ☐ | **Export de données complet** *— L'étudiant peut exporter toutes ses données à tout moment (.json, .apkg)* | **P0** | ☐ TODO |
 | ☐ | **Marketplace de decks certifiés** *— Decks vérifiés par des enseignants, notation communautaire, revenue sharing* | **P1** | ☐ TODO |
+
+---
+
+## Annexe — Features déjà implémentées (avant V1.0)
+
+Ces features sont le socle technique qui précède la V1.0. Toutes validées par inspection du code source au 2026-04-17.
+
+### Core FSRS & révision
+
+- ✅ **Algorithme FSRS v6** *— Wrapper ts-fsrs dans [packages/shared/src/fsrs/](packages/shared/src/fsrs/)*
+- ✅ **Boucle de révision 3 boutons** *— Pas su / Hésité / Su, transitions < 300ms*
+- ✅ **Queue prioritaire FSRS** *— `sortCardsByPriority` (overdue → due → new, 1:5)*
+- ✅ **Catch-up après absence** *— `selectCatchupCards`, cap à 30 cartes*
+
+### Auth & comptes
+
+- ✅ **Supabase Auth email** *— Signup, login, callback OAuth*
+- ✅ **Google SSO** *— Web + Mobile*
+- ✅ **Apple SSO** *— Web + Mobile iOS*
+- ✅ **Protection routes web** *— `proxy.ts` (Next.js 16)*
+- ✅ **Middleware Expo** *— `AuthGuard` dans `_layout.tsx`*
+
+### CRUD & données
+
+- ✅ **CRUD decks & cards** *— Web (RSC) + Mobile (React Query)*
+- ✅ **Types Supabase générés** *— [packages/shared/src/types/database.ts](packages/shared/src/types/database.ts)*
+- ✅ **RLS policies** *— Un user ne voit que ses données*
+- ✅ **Seed de dev** *— test@mnemo.dev / Test1234!*
+
+### IA multi-provider
+
+- ✅ **Architecture multi-provider** *— Gemini, OpenAI, Mistral*
+- ✅ **BYOK (Bring Your Own Key)** *— Clés user chiffrées AES-256-GCM*
+- ✅ **Edge Function `generate-cards`** *— Texte → flashcards JSON*
+- ✅ **Edge Function `manage-api-keys`** *— CRUD clés user + test*
+- ✅ **Badge « IA — à vérifier »** *— Validation individuelle + batch*
+- ✅ **Fallback clé user → clé plateforme**
+- ✅ **Rate limiting PostgreSQL** *— `check_ai_rate_limit()` RPC (10 req/h)*
+
+### Gamification & stats
+
+- ✅ **Streak quotidien** *— Calcul via historique reviews, persisté*
+- ✅ **XP basés sur stabilité FSRS** *— `calculateXP()`*
+- ✅ **Dashboard web & mobile** *— Streak, objectif, maîtrise par deck*
+- ✅ **Page profil mobile** *— Streak, rétention, maîtrise, logout*
+- ✅ **Page profil web** *— Heatmap 12 semaines, bar chart 7j, rétention*
+- ✅ **Streak freeze** *— `shouldFreezeStreak()` utility*
+- ✅ **Mastery calculation** *— [packages/shared/src/utils/mastery.ts](packages/shared/src/utils/mastery.ts)*
+
+### Types de cartes
+
+- ✅ **Cartes basiques** *— Recto/verso*
+- ✅ **Cartes cloze** *— `{{c1::...}}` syntax, util dans [cloze.ts](packages/shared/src/utils/cloze.ts)*
+- ☐ **Image occlusion** *— V2.0*
+
+### Qualité & infra
+
+- ✅ **40 tests unitaires** *— Vitest (cloze, streak, scheduler, xp, mastery)*
+- ✅ **Tests E2E Playwright** *— Auth redirect, smoke*
+- ✅ **CI GitHub Actions** *— Typecheck, lint, test, Docker build, E2E*
+- ✅ **PostHog analytics** *— Web + Mobile*
+- ✅ **Docker build production** *— Image standalone Next.js*
+- ✅ **Turborepo monorepo** *— apps/mobile, apps/web, packages/shared*

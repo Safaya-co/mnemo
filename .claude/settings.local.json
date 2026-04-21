@@ -22,7 +22,9 @@
       "Bash(npx --version)",
       "Bash(npm install:*)",
       "Bash(pnpm install:*)",
-      "Bash(npx next *)"
+      "Bash(npx next *)",
+      "Bash(pnpm typecheck *)",
+      "Bash(pnpm --filter @mnemo/web typecheck)"
     ]
   },
   "language": "french"

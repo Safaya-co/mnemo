@@ -1,9 +1,13 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import type { Route } from 'next';
 import type { AIProvider } from '@mnemo/shared/types';
 import { AI_PROVIDERS } from '@mnemo/shared/types';
+
+type Usage = { used: number; limit: number; remaining: number; isPro?: boolean };
 
 export function GenerateCardsForm({ deckId }: { deckId: string }) {
   const router = useRouter();
@@ -16,6 +20,31 @@ export function GenerateCardsForm({ deckId }: { deckId: string }) {
   const [result, setResult] = useState<{ count: number; provider: string; model: string; duration: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
+  const [usage, setUsage] = useState<Usage | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/ai/usage')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!cancelled && data) {
+          setUsage({
+            used: data.used,
+            limit: data.limit,
+            remaining: data.remaining,
+            isPro: data.isPro,
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const limitReached =
+    usage !== null && !usage.isPro && usage.remaining <= 0;
+  const showCounter = usage !== null && !usage.isPro;
 
   const hasContent = content.trim().length >= 20 || file !== null;
 
@@ -80,7 +109,12 @@ export function GenerateCardsForm({ deckId }: { deckId: string }) {
       }
 
       const response = await res.json();
-      if (!res.ok) throw new Error(response.error ?? 'Erreur lors de la génération');
+      if (!res.ok) {
+        if (response.usage) {
+          setUsage(response.usage);
+        }
+        throw new Error(response.error ?? 'Erreur lors de la génération');
+      }
 
       setResult({
         count: response.cards.length,
@@ -88,6 +122,10 @@ export function GenerateCardsForm({ deckId }: { deckId: string }) {
         model: response.model,
         duration: Math.round(response.duration_ms / 1000),
       });
+
+      if (response.usage) {
+        setUsage(response.usage);
+      }
 
       setContent('');
       removeFile();
@@ -101,12 +139,64 @@ export function GenerateCardsForm({ deckId }: { deckId: string }) {
 
   if (!expanded) {
     return (
-      <button
-        onClick={() => setExpanded(true)}
-        className="w-full text-sm px-4 py-3 rounded-xl border-2 border-dashed border-gray-200 text-gray-500 hover:border-indigo-300 hover:text-indigo-600 transition-colors"
-      >
-        ✨ Générer des cartes avec l'IA
-      </button>
+      <div className="space-y-2">
+        <button
+          onClick={() => setExpanded(true)}
+          className="w-full text-sm px-4 py-3 rounded-xl border-2 border-dashed border-gray-200 text-gray-500 hover:border-indigo-300 hover:text-indigo-600 transition-colors"
+        >
+          ✨ Générer des cartes avec l&apos;IA
+        </button>
+        {showCounter && usage ? (
+          <p className="text-xs text-center text-gray-400">
+            {usage.used}/{usage.limit} cartes IA utilisées ce mois ·{' '}
+            <Link
+              href={'/pricing' as Route}
+              className="underline hover:text-indigo-600"
+            >
+              Passer à Pro
+            </Link>
+          </p>
+        ) : null}
+        {usage?.isPro ? (
+          <p className="text-xs text-center text-indigo-500">
+            ✨ Compte Pro · Générations illimitées
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+
+  if (limitReached) {
+    return (
+      <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 space-y-3">
+        <div className="flex items-start gap-3">
+          <div className="text-2xl">🔒</div>
+          <div className="flex-1">
+            <h3 className="font-semibold text-amber-900">
+              Limite atteinte — {usage?.used}/{usage?.limit} cartes IA ce mois
+            </h3>
+            <p className="text-sm text-amber-800 mt-1">
+              Tu as utilisé toutes tes générations IA gratuites pour ce mois. Reprends
+              au début du mois prochain, ou passe à Pro pour des générations illimitées.
+            </p>
+          </div>
+        </div>
+        <div className="flex gap-2 pt-1">
+          <Link
+            href={'/pricing' as Route}
+            className="flex-1 px-4 py-2 text-sm bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium text-center transition-colors"
+          >
+            Passer à Pro
+          </Link>
+          <button
+            type="button"
+            onClick={() => setExpanded(false)}
+            className="px-4 py-2 text-sm border border-amber-300 text-amber-800 rounded-lg hover:bg-amber-100 transition-colors"
+          >
+            Fermer
+          </button>
+        </div>
+      </div>
     );
   }
 
@@ -122,6 +212,27 @@ export function GenerateCardsForm({ deckId }: { deckId: string }) {
           Fermer
         </button>
       </div>
+
+      {showCounter && usage ? (
+        <div className="flex items-center justify-between bg-indigo-50 border border-indigo-100 rounded-lg px-3 py-2 text-xs">
+          <span className="text-indigo-700">
+            <span className="font-semibold">{usage.remaining}</span> carte
+            {usage.remaining !== 1 ? 's' : ''} IA restante{usage.remaining !== 1 ? 's' : ''} ce mois
+            <span className="text-indigo-400"> ({usage.used}/{usage.limit})</span>
+          </span>
+          <Link
+            href={'/pricing' as Route}
+            className="text-indigo-600 font-medium hover:text-indigo-800 transition-colors"
+          >
+            Passer à Pro →
+          </Link>
+        </div>
+      ) : null}
+      {usage?.isPro ? (
+        <div className="bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-200 rounded-lg px-3 py-2 text-xs text-indigo-700">
+          ✨ Compte Pro · Générations IA illimitées
+        </div>
+      ) : null}
 
       <div>
         <label htmlFor="ai-content" className="block text-sm font-medium text-gray-700 mb-1">

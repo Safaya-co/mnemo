@@ -1,6 +1,6 @@
 // Limites freemium
 export const FREEMIUM_LIMITS = {
-  AI_DECKS_PER_MONTH: 3,
+  AI_CARDS_PER_MONTH: 60,
   AUDIO_MAX_DURATION_MINUTES: 120, // 2h
   AUDIO_MAX_DURATION_MINUTES_PRO: 240, // 4h
 } as const;

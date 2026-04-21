@@ -25,6 +25,42 @@ export async function generateCards(
 }
 
 // ---------------------------------------------------------------------------
+// Usage IA (freemium gate)
+// ---------------------------------------------------------------------------
+
+export type AICardsUsage = {
+  used: number;
+  limit: number;
+  remaining: number;
+  byDeck: { deck_id: string; count: number }[];
+};
+
+/** Retourne le nombre de cartes IA générées ce mois-ci pour un user + la limite freemium. */
+export async function getAICardsUsage(
+  client: SupabaseClient,
+  userId: string,
+  limit: number,
+): Promise<AICardsUsage> {
+  const [totalRes, byDeckRes] = await Promise.all([
+    client.rpc('count_ai_cards_this_month', { p_user_id: userId }),
+    client.rpc('count_ai_cards_by_deck_this_month', { p_user_id: userId }),
+  ]);
+
+  if (totalRes.error) throw totalRes.error;
+  if (byDeckRes.error) throw byDeckRes.error;
+
+  const used = (totalRes.data as number | null) ?? 0;
+  const byDeck = (byDeckRes.data as { deck_id: string; count: number }[] | null) ?? [];
+
+  return {
+    used,
+    limit,
+    remaining: Math.max(0, limit - used),
+    byDeck,
+  };
+}
+
+// ---------------------------------------------------------------------------
 // CRUD clés API utilisateurs
 // ---------------------------------------------------------------------------
 

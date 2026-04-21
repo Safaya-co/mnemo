@@ -26,7 +26,9 @@
       "Bash(pnpm typecheck *)",
       "Bash(pnpm --filter @mnemo/web typecheck)",
       "Bash(npx supabase *)",
-      "PowerShell(docker exec -i supabase-db psql -U postgres -d postgres 2>&1)"
+      "PowerShell(docker exec -i supabase-db psql -U postgres -d postgres 2>&1)",
+      "Bash(pnpm add *)",
+      "Bash(pnpm --filter @mnemo/shared typecheck)"
     ]
   },
   "language": "french"

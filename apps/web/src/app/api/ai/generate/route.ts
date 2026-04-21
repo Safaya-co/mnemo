@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { PROVIDERS, callProvider } from '@/lib/ai/providers';
 import { decrypt } from '@/lib/ai/crypto';
+import { FREEMIUM_LIMITS } from '@mnemo/shared/constants';
 import { execFileSync } from 'child_process';
 import { resolve } from 'path';
 
@@ -116,6 +117,46 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Deck introuvable' }, { status: 404 });
     }
 
+    // Vérifier si l'user est Pro (bypass du freemium gate)
+    const { data: isProRaw } = await supabase.rpc('is_pro_user', {
+      p_user_id: user.id,
+    });
+    const isPro = Boolean(isProRaw);
+
+    // Freemium gate : vérifier le quota mensuel de cartes IA (skip pour Pro)
+    const { data: usedRaw, error: usageError } = await supabase.rpc(
+      'count_ai_cards_this_month',
+      { p_user_id: user.id },
+    );
+    if (usageError) {
+      console.warn('[generate-cards] Impossible de lire count_ai_cards_this_month', usageError);
+    }
+    const used = (usedRaw as number | null) ?? 0;
+    const limit = isPro ? Number.POSITIVE_INFINITY : FREEMIUM_LIMITS.AI_CARDS_PER_MONTH;
+    const requested = card_count ?? 10;
+
+    if (!isPro && used >= limit) {
+      return NextResponse.json(
+        {
+          error: 'Limite freemium atteinte',
+          code: 'AI_LIMIT_REACHED',
+          usage: { used, limit, remaining: 0 },
+        },
+        { status: 429 },
+      );
+    }
+
+    if (!isPro && used + requested > limit) {
+      return NextResponse.json(
+        {
+          error: `Quota insuffisant : ${limit - used} cartes restantes ce mois-ci (vous demandez ${requested}).`,
+          code: 'AI_LIMIT_WOULD_EXCEED',
+          usage: { used, limit, remaining: limit - used },
+        },
+        { status: 429 },
+      );
+    }
+
     // Résoudre le provider et la clé API
     const providerName = requestedProvider && PROVIDERS[requestedProvider]
       ? requestedProvider as string
@@ -195,11 +236,18 @@ export async function POST(request: NextRequest) {
       `[generate-cards] user=${user.id} provider=${providerName} model=${result.model} cards=${result.cards.length} duration=${durationMs}ms`,
     );
 
+    const newUsed = used + (insertedCards?.length ?? 0);
+
     return NextResponse.json({
       cards: insertedCards,
       provider: providerName,
       model: result.model,
       duration_ms: durationMs,
+      usage: {
+        used: newUsed,
+        limit,
+        remaining: Math.max(0, limit - newUsed),
+      },
     });
   } catch (err) {
     console.error('[generate-cards] Error:', err);

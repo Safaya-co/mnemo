@@ -49,3 +49,22 @@ export async function deleteCard(client: SupabaseClient, cardId: string): Promis
   const { error } = await client.from('cards').delete().eq('id', cardId);
   if (error) throw error;
 }
+
+export async function deleteCards(client: SupabaseClient, cardIds: string[]): Promise<void> {
+  if (cardIds.length === 0) return;
+  const { error } = await client.from('cards').delete().in('id', cardIds);
+  if (error) throw error;
+}
+
+export async function moveCardsToDeck(
+  client: SupabaseClient,
+  cardIds: string[],
+  targetDeckId: string,
+): Promise<void> {
+  if (cardIds.length === 0) return;
+  const { error } = await client
+    .from('cards')
+    .update({ deck_id: targetDeckId })
+    .in('id', cardIds);
+  if (error) throw error;
+}

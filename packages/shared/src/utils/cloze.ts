@@ -17,6 +17,41 @@ export function clozeToQuestion(text: string): string {
   return text.replace(CLOZE_REGEX, '[...]');
 }
 
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+const BLANK_HTML =
+  '<span class="cloze-blank" aria-label="mot à deviner">&nbsp;</span>';
+
+/**
+ * Retourne le HTML du recto avec les trous cloze rendus en blanc surligné jaune.
+ * Le texte hors-cloze est échappé pour prévenir toute injection HTML.
+ * À utiliser via `dangerouslySetInnerHTML`.
+ *
+ * @example
+ * clozeToQuestionHtml("Le {{c1::cœur}} pompe.")
+ * // → 'Le <span class="…">&nbsp;</span> pompe.'
+ */
+export function clozeToQuestionHtml(text: string): string {
+  let out = '';
+  let lastIdx = 0;
+  const regex = new RegExp(CLOZE_REGEX.source, 'g');
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(text)) !== null) {
+    out += escapeHtml(text.slice(lastIdx, match.index));
+    out += BLANK_HTML;
+    lastIdx = match.index + match[0].length;
+  }
+  out += escapeHtml(text.slice(lastIdx));
+  return out;
+}
+
 /**
  * Remplace les marqueurs cloze par le texte caché mis en évidence pour le verso.
  * Retourne le texte complet avec les réponses entourées de marqueurs.
@@ -50,7 +85,10 @@ export function extractClozeAnswers(text: string): string[] {
 
 /**
  * Vérifie si un texte contient des marqueurs cloze.
+ * Utilise un regex non-global pour éviter les problèmes de `lastIndex` partagé
+ * entre appels (cause de mismatches SSR/client React).
  */
+const CLOZE_TEST_REGEX = /\{\{c\d+::([^}]*?)(?:::[^}]*)?\}\}/;
 export function isClozeText(text: string): boolean {
-  return CLOZE_REGEX.test(text);
+  return CLOZE_TEST_REGEX.test(text);
 }

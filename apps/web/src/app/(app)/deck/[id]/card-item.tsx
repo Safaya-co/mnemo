@@ -5,9 +5,17 @@ import { useRouter } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
 import { createClient } from '@/lib/supabase/client';
 import { deleteCard, updateCard, verifyAICard } from '@mnemo/shared/api';
+import { clozeToQuestionHtml, isClozeText } from '@mnemo/shared/utils';
 import type { Card } from '@mnemo/shared/types';
 
-export function CardItem({ card }: { card: Card }) {
+type CardItemProps = {
+  card: Card;
+  selectionMode?: boolean;
+  selected?: boolean;
+  onToggleSelect?: (cardId: string) => void;
+};
+
+export function CardItem({ card, selectionMode = false, selected = false, onToggleSelect }: CardItemProps) {
   const router = useRouter();
   const supabase = createClient();
   const [editing, setEditing] = useState(false);
@@ -83,42 +91,94 @@ export function CardItem({ card }: { card: Card }) {
     );
   }
 
+  const handleCardClick = () => {
+    if (selectionMode && onToggleSelect) {
+      onToggleSelect(card.id);
+    }
+  };
+
+  const containerClass = selectionMode
+    ? `bg-white border rounded-xl p-4 cursor-pointer transition-colors ${
+        selected
+          ? 'border-indigo-400 ring-2 ring-indigo-200 bg-indigo-50/30'
+          : 'border-gray-200 hover:border-indigo-200'
+      }`
+    : 'bg-white border border-gray-200 rounded-xl p-4 group';
+
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-4 group">
-      <div className="flex items-start justify-between gap-2">
+    <div
+      className={containerClass}
+      onClick={selectionMode ? handleCardClick : undefined}
+      role={selectionMode ? 'button' : undefined}
+      tabIndex={selectionMode ? 0 : undefined}
+      onKeyDown={
+        selectionMode
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleCardClick();
+              }
+            }
+          : undefined
+      }
+    >
+      <div className="flex items-start gap-3">
+        {selectionMode ? (
+          <input
+            type="checkbox"
+            checked={selected}
+            onChange={() => onToggleSelect?.(card.id)}
+            onClick={(e) => e.stopPropagation()}
+            className="mt-1 h-4 w-4 accent-indigo-600 cursor-pointer shrink-0"
+            aria-label={`Sélectionner la carte ${card.front}`}
+          />
+        ) : null}
+
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-gray-900">{card.front}</p>
+          {isClozeText(card.front) ? (
+            <p
+              className="text-sm font-medium text-gray-900"
+              dangerouslySetInnerHTML={{ __html: clozeToQuestionHtml(card.front) }}
+            />
+          ) : (
+            <p className="text-sm font-medium text-gray-900">{card.front}</p>
+          )}
           <p className="text-sm text-gray-500 mt-1">{card.back}</p>
           {card.ai_generated && !card.ai_verified ? (
             <div className="flex items-center gap-2 mt-2">
               <span className="inline-block text-xs bg-amber-50 text-amber-600 border border-amber-200 rounded px-2 py-0.5">
                 IA — à vérifier
               </span>
-              <button
-                onClick={() => verify()}
-                disabled={verifying}
-                className="text-xs text-green-600 hover:text-green-800 font-medium transition-colors disabled:opacity-50"
-              >
-                {verifying ? '…' : '✓ Valider'}
-              </button>
+              {!selectionMode ? (
+                <button
+                  onClick={() => verify()}
+                  disabled={verifying}
+                  className="text-xs text-green-600 hover:text-green-800 font-medium transition-colors disabled:opacity-50"
+                >
+                  {verifying ? '…' : '✓ Valider'}
+                </button>
+              ) : null}
             </div>
           ) : null}
         </div>
-        <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-          <button
-            onClick={() => setEditing(true)}
-            className="text-xs text-gray-400 hover:text-blue-600 transition-colors"
-          >
-            Modifier
-          </button>
-          <button
-            onClick={() => remove()}
-            disabled={deleting}
-            className="text-xs text-gray-400 hover:text-red-600 transition-colors disabled:opacity-50"
-          >
-            {deleting ? '…' : 'Supprimer'}
-          </button>
-        </div>
+
+        {!selectionMode ? (
+          <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+            <button
+              onClick={() => setEditing(true)}
+              className="text-xs text-gray-400 hover:text-blue-600 transition-colors"
+            >
+              Modifier
+            </button>
+            <button
+              onClick={() => remove()}
+              disabled={deleting}
+              className="text-xs text-gray-400 hover:text-red-600 transition-colors disabled:opacity-50"
+            >
+              {deleting ? '…' : 'Supprimer'}
+            </button>
+          </div>
+        ) : null}
       </div>
     </div>
   );

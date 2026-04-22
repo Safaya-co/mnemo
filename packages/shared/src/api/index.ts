@@ -1,7 +1,15 @@
 export { createSupabaseClient } from './client';
 export { getUser, updateUser } from './users';
 export { getDecks, getDeckById, createDeck, updateDeck, deleteDeck } from './decks';
-export { getCards, getCardsByDeck, createCard, updateCard, deleteCard } from './cards';
+export {
+  getCards,
+  getCardsByDeck,
+  createCard,
+  updateCard,
+  deleteCard,
+  deleteCards,
+  moveCardsToDeck,
+} from './cards';
 export { createReview, getReviewHistory } from './reviews';
 export { createSession, endSession, getSessionHistory } from './sessions';
 export {

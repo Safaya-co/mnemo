@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { getDeckById, getCardsByDeck } from '@mnemo/shared/api';
+import { getDeckById, getCardsByDeck, getDecks } from '@mnemo/shared/api';
 import { getNextReviewDate } from '@mnemo/shared/fsrs';
 import { NewCardForm } from './new-card-form';
-import { CardItem } from './card-item';
+import { CardsList } from './cards-list';
 import { GenerateCardsForm } from './generate-cards-form';
 import { VerifyAllButton } from './verify-all-button';
 import { ReviewLauncher } from './review-launcher';
@@ -12,12 +12,21 @@ import { ReviewLauncher } from './review-launcher';
 export default async function DeckPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
-  const [deck, cards] = await Promise.all([
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const [deck, cards, allDecks] = await Promise.all([
     getDeckById(supabase as never, id),
     getCardsByDeck(supabase as never, id),
+    user ? getDecks(supabase as never, user.id) : Promise.resolve([]),
   ]);
 
   if (!deck) notFound();
+
+  const otherDecks = allDecks
+    .filter((d) => d.id !== id)
+    .map((d) => ({ id: d.id, name: d.name, icon: d.icon }));
 
   const unverifiedAICardIds = cards
     .filter((c) => c.ai_generated && !c.ai_verified)
@@ -54,13 +63,7 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
             <h2 className="font-semibold text-gray-700">Cartes</h2>
             <VerifyAllButton cardIds={unverifiedAICardIds} />
           </div>
-          {cards.length === 0 ? (
-            <p className="text-gray-400 text-sm">Aucune carte. Ajoute ta première carte →</p>
-          ) : (
-            <div className="space-y-3">
-              {cards.map((card) => <CardItem key={card.id} card={card} />)}
-            </div>
-          )}
+          <CardsList cards={cards} deckId={id} otherDecks={otherDecks} />
         </div>
 
         <div>

@@ -40,9 +40,20 @@
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
 | ✅ | **Intégration Stripe (web)** *— Service Python `stripe-proxy` (FastAPI 8101) + routes Next.js proxy (checkout + portal) + webhooks via `stripe listen`. Testé end-to-end : paiement `4242` → user passe en `pro` dans la DB* | **P0** | ✅ Done |
-| ☐ | **Gate freemium IA** *— 3 decks IA/mois en gratuit, compteur + message upgrade* | **P0** | ☐ TODO |
-| ☐ | **Écran comparaison Gratuit vs Pro** *— 2 colonnes, bénéfices clairs, bouton « Non merci » visible* | **P0** | ☐ TODO |
-| 🔄 | **Gestion abonnement** *— Route `/api/stripe/portal` livrée (proxy vers Customer Portal). Reste : bouton « Gérer mon abonnement » dans l'écran Settings* | **P1** | 🔄 WIP |
+| ✅ | **Gate freemium IA** *— 60 cartes IA/mois en gratuit (RPC `count_ai_cards_this_month` + `is_pro_user`), compteur + bandeau Pro dans `generate-cards-form`. Fix 2026-04-22 : `Infinity` en JSON devenait `null` et corrompait le state Pro côté UI* | **P0** | ✅ Done |
+| ✅ | **Écran comparaison Gratuit vs Pro** *— Page `/pricing` : 2 colonnes 0€/4.99€ avec CTA, bullets features, tableau comparatif détaillé 14 lignes, bouton « Non merci, je préfère rester gratuit » visible, footer Stripe/remboursement 30j* | **P0** | ✅ Done |
+| ✅ | **Gestion abonnement** *— Nouveau composant `SubscriptionSection` dans Settings : badge Pro actif + bouton « Gérer mon abonnement » qui POST `/api/stripe/portal` puis redirige vers Customer Portal. Pour Free : badge Gratuit + CTA `/pricing`* | **P1** | ✅ Done |
+
+### 📇 Gestion des cartes (cloze + bulk)
+
+| | Tâche | Priorité | Statut |
+|---|---|---|---|
+| ✅ | **Rendu cloze dans la liste des cartes** *— `card-item.tsx` utilise `clozeToQuestionHtml` + `dangerouslySetInnerHTML` pour rendre le front des cartes cloze avec un blank visuel au lieu de `{{c1::...}}` brut* | **P0** | ✅ Done |
+| ✅ | **Blank visuel surligné au lieu de `[...]`** *— Nouvelle fn `clozeToQuestionHtml` dans `packages/shared/utils/cloze` : produit un `<span class="cloze-blank">&nbsp;</span>` (règle CSS dans `globals.css`, fond jaune). Échappe HTML hors-cloze pour éviter XSS. Utilisée dans review-session.tsx + card-item.tsx. 4 tests unitaires* | **P1** | ✅ Done |
+| ✅ | **Sélection multiple de cartes** *— Nouveau composant `cards-list.tsx` (client) avec state `selectedIds`. `card-item.tsx` accepte `selectionMode`/`selected`/`onToggleSelect`. Toolbar sticky avec « Tout sélectionner » / « Annuler »* | **P0** | ✅ Done |
+| ✅ | **Bulk delete** *— Fonction `deleteCards(client, ids[])` dans `packages/shared/api/cards`. Bouton rouge « Supprimer (N) » avec confirm natif + refresh router* | **P0** | ✅ Done |
+| ✅ | **Bulk move to deck** *— Fonction `moveCardsToDeck(client, ids[], targetDeckId)` dans `packages/shared/api/cards`. Toolbar `cards-list` : `<select>` stylé listant les autres decks (avec icon), confirm natif avant move + `router.refresh()`* | **P1** | ✅ Done |
+| ✅ | **Révision ciblée** *— Route `/review/[deckId]?cards=id1,id2,...` filtre `allCards` sur la sélection (skip catch-up). Bouton indigo « Réviser (N) » dans la toolbar de `cards-list.tsx` → `router.push`* | **P1** | ✅ Done |
 
 ### 🔔 Anti-abandon
 
@@ -50,7 +61,7 @@
 |---|---|---|---|
 | ✅ | **Écran de retour après absence** *— Message chaleureux + session courte 10 min proposée (US-070)* | **P0** | ✅ Done |
 | ✅ | **Réintroduction progressive** *— J1→J5 augmentation graduelle avant retour au flux normal* | **P0** | ✅ Done |
-| ☐ | **Rappel email hebdomadaire** *— Email bienveillant si inactivité > 5j (option opt-out)* | **P1** | ☐ TODO |
+| ⏸ | **Rappel email hebdomadaire** *— Email bienveillant si inactivité > 5j (option opt-out). **Reporté post-V1** (même logique que la beta PASS, pas encore de provider email choisi)* | **P1** | ⏸ Paused |
 
 ### 🧪 Beta fermée PASS
 
@@ -64,8 +75,8 @@
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
-| ☐ | **Templates anatomie pré-configurés** *— Deck démo anatomie avec image occlusion basique* | **P1** | ☐ TODO |
-| ☐ | **Templates biochimie** *— Deck démo cloze sur les voies métaboliques principales* | **P1** | ☐ TODO |
+| ⏸ | **Templates anatomie pré-configurés** *— Deck démo anatomie avec image occlusion basique. **Reporté** : la génération IA depuis PDF couvre ce besoin (le user upload son PDF de cours)* | **P1** | ⏸ Paused |
+| ⏸ | **Templates biochimie** *— Deck démo cloze sur les voies métaboliques principales. **Reporté** : même raison (génération IA depuis PDF)* | **P1** | ⏸ Paused |
 
 ---
 

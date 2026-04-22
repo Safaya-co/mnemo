@@ -7,6 +7,7 @@ import { DAILY_GOAL_DEFAULT, FSRS_DEFAULTS } from '@mnemo/shared/constants';
 import { ApiKeysManager } from './api-keys-manager';
 import { DailyGoalSetting } from './daily-goal-setting';
 import { RetentionSetting } from './retention-setting';
+import { SubscriptionSection } from './subscription-section';
 
 export default async function SettingsPage() {
   const supabase = await createClient();
@@ -38,6 +39,14 @@ export default async function SettingsPage() {
       </div>
 
       <h1 className="text-2xl font-bold">Paramètres</h1>
+
+      <section>
+        <h2 className="text-lg font-semibold mb-2">Abonnement</h2>
+        <p className="text-sm text-gray-500 mb-5">
+          Gérer ton plan, la carte de paiement et les factures via le portail Stripe.
+        </p>
+        <SubscriptionSection isPro={isPro} />
+      </section>
 
       <section>
         <h2 className="text-lg font-semibold mb-2">Objectif quotidien</h2>

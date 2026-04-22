@@ -111,7 +111,7 @@ export function GenerateCardsForm({ deckId }: { deckId: string }) {
       const response = await res.json();
       if (!res.ok) {
         if (response.usage) {
-          setUsage(response.usage);
+          setUsage((prev) => ({ ...prev, ...response.usage }));
         }
         throw new Error(response.error ?? 'Erreur lors de la génération');
       }
@@ -124,7 +124,7 @@ export function GenerateCardsForm({ deckId }: { deckId: string }) {
       });
 
       if (response.usage) {
-        setUsage(response.usage);
+        setUsage((prev) => ({ ...prev, ...response.usage }));
       }
 
       setContent('');

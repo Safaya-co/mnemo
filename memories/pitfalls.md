@@ -4,6 +4,41 @@ Append-only. Dès qu'on tombe sur un piège qu'on ne veut pas redécouvrir, on a
 
 ---
 
+## 2026-04-22 — `RegExp` avec flag `g` + `.test()` casse l'hydratation React
+
+**Symptôme :** hydration mismatch SSR/client sur des composants qui appellent `isClozeText()` plusieurs fois dans le même render. Le HTML SSR rendait le blank surligné pour une carte, mais côté client la même carte rendait `{{c1::...}}` brut. Message : `Server rendered text didn't match the client`.
+
+**Cause :** `CLOZE_REGEX = /.../g` avec le flag `g` maintient un état `lastIndex` entre appels de `.test()` et `.exec()`. Chaque appel reprend après la position du match précédent. Pour un même texte :
+- Appel 1 : `CLOZE_REGEX.test("Le {{c1::cœur}}")` → `true`, `lastIndex = 15`
+- Appel 2 : `CLOZE_REGEX.test("Le {{c1::cœur}}")` → cherche à partir de 15 → `false`
+- Appel 3 : `lastIndex` remis à 0 → `true`
+
+Côté SSR et client, l'ordre des appels diffère → résultat différent → mismatch.
+
+**Correctif (appliqué) :** garder le regex `g` pour les `.replace()` (qui gère correctement `lastIndex`), mais créer un **regex séparé sans flag `g`** pour `.test()` :
+```ts
+const CLOZE_REGEX = /.../g;      // pour replace / exec
+const CLOZE_TEST_REGEX = /.../;  // pour test() — pas de flag g
+```
+
+**Règle générale :** un `RegExp` avec flag `g` **ne doit jamais** être utilisé avec `.test()` ou `.exec()` sur plusieurs textes — son `lastIndex` crée des bugs difficiles à reproduire. Soit instancier un regex frais à chaque appel, soit garder deux versions (avec/sans `g`). Pour les fonctions pures/testables, préfère `new RegExp(src.source, 'g')` à l'intérieur de la fonction.
+
+---
+
+## 2026-04-22 — `Infinity` dans une réponse `NextResponse.json()` devient `null`
+
+**Symptôme :** un user Pro venait de générer des cartes IA avec succès, puis l'UI affichait `"Limite atteinte — 20/ cartes IA ce mois"` alors que l'API `/api/ai/usage` renvoyait correctement `{isPro: true, limit: -1, remaining: -1}`. Le chiffre après le `/` était vide. Le tableau de bord Pro était ignoré.
+
+**Cause :** `/api/ai/generate` calculait `limit = isPro ? Infinity : 60` puis renvoyait `{usage: {used, limit, remaining}}`. `JSON.stringify(Infinity)` retourne `"null"` (JSON ne supporte pas Infinity/NaN). Côté client, `setUsage(response.usage)` écrasait le state avec `{used: 20, limit: null, remaining: null}` et **perdait au passage le flag `isPro`** (pas inclus dans la réponse generate). Le calcul UI `limitReached = !isPro && remaining <= 0` devenait `!undefined && null <= 0 = true` (car `null` coerce en 0 pour les comparaisons). L'UI basculait en mode freemium bloqué, auto-persistant jusqu'au prochain reload complet.
+
+**Correctif (appliqué) :**
+1. Dans `/api/ai/generate` : ne jamais utiliser `Infinity`. Créer un helper `buildUsage(usedCount)` qui renvoie `{limit: -1, remaining: -1, isPro: true}` pour Pro, `{limit: 60, remaining: max(0, 60-used), isPro: false}` pour Free. Format identique à `/api/ai/usage`.
+2. Dans `generate-cards-form.tsx` : `setUsage((prev) => ({...prev, ...response.usage}))` plutôt que `setUsage(response.usage)`, pour préserver les champs manquants (défense en profondeur).
+
+**Règle générale :** dans toute route Next.js qui renvoie du JSON, ne jamais passer `Infinity`, `NaN`, `undefined` ou des objets non sérialisables. Utiliser `-1` comme sentinelle "illimité" et documenter la convention. Côté client, toujours merger les updates de state plutôt que de remplacer (`{...prev, ...patch}`).
+
+---
+
 ## 2026-04-22 — `StripeObject.get()` lève `AttributeError: get`
 
 **Symptôme :** `event.get("id", "?")` sur un objet retourné par `stripe.Webhook.construct_event()` lève :

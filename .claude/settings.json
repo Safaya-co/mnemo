@@ -19,7 +19,13 @@
       "Bash(cmd.exe //c \"dir /A:L .claude\\\\\\\\skills\\\\\\\\\")",
       "Bash(cmd.exe //c \"dir .claude\\\\\\\\skills\\\\\\\\\")",
       "Bash(git check-ignore *)",
-      "Read(//c/Users/regis/OneDrive/Documents/Safaya/Mnemo/**)"
+      "Read(//c/Users/regis/OneDrive/Documents/Safaya/Mnemo/**)",
+      "Bash(docker exec *)",
+      "Bash(curl -s -X POST \"http://127.0.0.1:54321/rest/v1/rpc/is_pro_user\" -H \"Content-Type: application/json\" -H \"apikey: $\\(grep '^NEXT_PUBLIC_SUPABASE_ANON_KEY=' .env)",
+      "Bash(pnpm --filter @mnemo/shared test -- --run cloze)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8101/health)",
+      "Bash(curl -s -X POST http://localhost:8101/portal -H \"Content-Type: application/json\" -d '{\"user_id\":\"94e1569a-8dfd-433f-b125-8e13c05c3039\",\"return_url\":\"http://localhost:3000/settings\"}' -w \"\\\\nHTTP: %{http_code}\\\\n\")",
+      "Bash(curl -s http://localhost:8101/openapi.json)"
     ]
   },
   "hooks": {

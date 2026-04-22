@@ -132,26 +132,36 @@ export async function POST(request: NextRequest) {
       console.warn('[generate-cards] Impossible de lire count_ai_cards_this_month', usageError);
     }
     const used = (usedRaw as number | null) ?? 0;
-    const limit = isPro ? Number.POSITIVE_INFINITY : FREEMIUM_LIMITS.AI_CARDS_PER_MONTH;
+    const freemiumLimit = FREEMIUM_LIMITS.AI_CARDS_PER_MONTH;
     const requested = card_count ?? 10;
 
-    if (!isPro && used >= limit) {
+    const buildUsage = (usedCount: number) =>
+      isPro
+        ? { used: usedCount, limit: -1, remaining: -1, isPro: true }
+        : {
+            used: usedCount,
+            limit: freemiumLimit,
+            remaining: Math.max(0, freemiumLimit - usedCount),
+            isPro: false,
+          };
+
+    if (!isPro && used >= freemiumLimit) {
       return NextResponse.json(
         {
           error: 'Limite freemium atteinte',
           code: 'AI_LIMIT_REACHED',
-          usage: { used, limit, remaining: 0 },
+          usage: buildUsage(used),
         },
         { status: 429 },
       );
     }
 
-    if (!isPro && used + requested > limit) {
+    if (!isPro && used + requested > freemiumLimit) {
       return NextResponse.json(
         {
-          error: `Quota insuffisant : ${limit - used} cartes restantes ce mois-ci (vous demandez ${requested}).`,
+          error: `Quota insuffisant : ${freemiumLimit - used} cartes restantes ce mois-ci (vous demandez ${requested}).`,
           code: 'AI_LIMIT_WOULD_EXCEED',
-          usage: { used, limit, remaining: limit - used },
+          usage: buildUsage(used),
         },
         { status: 429 },
       );
@@ -244,11 +254,7 @@ export async function POST(request: NextRequest) {
       provider: providerName,
       model: result.model,
       duration_ms: durationMs,
-      usage: {
-        used: newUsed,
-        limit,
-        remaining: Math.max(0, limit - newUsed),
-      },
+      usage: buildUsage(newUsed),
     });
   } catch (err) {
     console.error('[generate-cards] Error:', err);

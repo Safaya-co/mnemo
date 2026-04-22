@@ -41,13 +41,14 @@ Hypercorrection boost, tracking temps de réponse, détection réponses réflexe
 
 ## En attente — côté USER
 
-1. **Tester un checkout end-to-end** : aller sur `/pricing`, cliquer "Passer Pro", remplir avec `4242 4242 4242 4242`, vérifier que :
-   - La Checkout Session s'ouvre
-   - Après paiement, redirection sur `/dashboard?upgraded=1`
-   - `stripe listen` affiche les events reçus
-   - La table `users` dans Supabase a `subscription_plan = 'pro'`, `subscription_status = 'active'`
-2. **Commit** tout ce qu'on vient de faire (beaucoup de fichiers non committés).
-3. **Décider** si on passe au prochain chantier V1.0 (polish/dashboard fixes, email hebdo, templates PASS) ou on commence V2.0 (sélection fac, QCM IA, Page Cours).
+1. **Commit** tout ce qu'on vient de faire (service Python, refacto Next.js, memories/, fix webhook `StripeObject.get()`, skills Stripe). La liste exacte : `git status` affiche encore beaucoup de non committé.
+2. **Décider** du prochain chantier : clore le bloc Paiement + Freemium V1.0 (bouton Settings portal, vérif /pricing, gate freemium UI) ou basculer V2.0 (sélection fac, QCM IA, Page Cours).
+
+## Récemment livré (fin de session Stripe, 2026-04-22)
+
+- ✅ Checkout end-to-end testé : paiement `4242 4242 4242 4242` → webhook `customer.subscription.created` + `checkout.session.completed` → DB user passe en `subscription_plan='pro'`.
+- ✅ Bug `StripeObject.get()` → `AttributeError` corrigé (helper `_to_dict()` qui convertit via `to_dict_recursive()`).
+- ✅ PGRST301 sur Supabase corrigé (service_role key CLI vs Docker).
 
 ## En attente — côté CLAUDE (si user demande)
 

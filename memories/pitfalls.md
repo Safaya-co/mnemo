@@ -4,6 +4,23 @@ Append-only. Dès qu'on tombe sur un piège qu'on ne veut pas redécouvrir, on a
 
 ---
 
+## 2026-04-22 — `StripeObject.get()` lève `AttributeError: get`
+
+**Symptôme :** `event.get("id", "?")` sur un objet retourné par `stripe.Webhook.construct_event()` lève :
+```
+AttributeError: get
+  File ".../stripe/_stripe_object.py", line 203, in __getitem__
+  KeyError: 'get'
+```
+
+**Cause :** `stripe.Event` (et tous les `StripeObject`) override `__getattr__` pour faire du lookup par clé. `event.get` est interprété comme **recherche de la clé "get"** dans l'objet, pas comme l'appel de la méthode `dict.get`. La clé "get" n'existe pas → KeyError → AttributeError. Même comportement pour **tous** les StripeObject retournés par le SDK Python (Subscription, Customer, Invoice, etc.).
+
+**Correctif (appliqué) :** ajouter un helper `_to_dict(obj)` qui appelle `obj.to_dict_recursive()` (disponible sur tous les StripeObject) pour obtenir un vrai `dict` Python. Faire la conversion **immédiatement** à la réception de l'event et avant de passer à `_update_user_from_subscription`. Ensuite `.get()` fonctionne normalement.
+
+**Règle :** dans `services/stripe-proxy/`, TOUT objet retourné par le SDK Stripe doit être converti en dict Python pur avant manipulation. Jamais appeler `.get()`, `.items()` ou autre méthode dict directement sur un StripeObject.
+
+---
+
 ## 2026-04-22 — PGRST301 "No suitable key or wrong key type" sur stripe-proxy
 
 **Symptôme :** `POST /checkout` du service Python renvoie 500 avec `postgrest.exceptions.APIError: {'message': 'No suitable key or wrong key type', 'code': 'PGRST301', 'details': 'None of the keys was able to decode the JWT'}`.

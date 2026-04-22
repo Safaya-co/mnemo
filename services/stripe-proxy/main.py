@@ -6,7 +6,9 @@ Endpoints consommés par apps/web Next.js (checkout + portal) et directement
 par Stripe (webhooks — configurer l'URL du webhook vers ce service).
 """
 
+import logging
 import os
+import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -16,6 +18,9 @@ from pydantic import BaseModel
 
 import stripe
 from supabase import Client, create_client
+
+logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(message)s")
+log = logging.getLogger("stripe-proxy")
 
 # Charger les env vars depuis .env à la racine du monorepo
 _env = Path(__file__).resolve().parent.parent.parent / ".env"
@@ -45,39 +50,83 @@ def _supabase_service() -> Client:
     return create_client(url, key)
 
 
-def _update_user_from_subscription(supabase: Client, subscription: dict) -> None:
+def _to_dict(obj) -> dict:
+    """
+    Convertit un StripeObject en dict Python pur (recursif).
+    Les StripeObject ne supportent PAS .get() en tant que methode dict :
+    leur __getattr__ intercepte 'get' et le traite comme une cle -> AttributeError.
+    Il faut donc convertir avant de faire du .get() classique.
+    """
+    if hasattr(obj, "to_dict_recursive"):
+        return obj.to_dict_recursive()
+    if hasattr(obj, "to_dict"):
+        return obj.to_dict()
+    return dict(obj) if obj else {}
+
+
+def _extract_period_end(subscription: dict) -> str | None:
+    """
+    API 2026-03-25.dahlia : current_period_end a ete deplace de la racine
+    de Subscription vers chaque SubscriptionItem. On tente les deux.
+    Attention : `subscription` doit etre un dict Python, pas un StripeObject.
+    """
+    ts = subscription.get("current_period_end")
+    if not ts:
+        items = subscription.get("items") or {}
+        data = items.get("data") if isinstance(items, dict) else None
+        if data and len(data) > 0:
+            ts = data[0].get("current_period_end")
+
+    if ts:
+        return datetime.fromtimestamp(ts, tz=timezone.utc).isoformat()
+    return None
+
+
+def _update_user_from_subscription(supabase: Client, subscription) -> None:
     """
     Synchronise `public.users` depuis un objet Subscription Stripe.
     Mapping status → plan : active|trialing → 'pro', sinon 'free'.
+    Accepte un StripeObject OU un dict : on normalise en dict.
     """
-    metadata = subscription.get("metadata") or {}
+    sub = _to_dict(subscription)
+
+    sub_id = sub["id"]
+    metadata = sub.get("metadata") or {}
     supabase_user_id = metadata.get("supabase_user_id")
 
-    customer = subscription["customer"]
-    customer_id = customer if isinstance(customer, str) else customer["id"]
+    customer = sub["customer"]
+    customer_id = customer if isinstance(customer, str) else customer.get("id")
 
-    status = subscription["status"]
+    status = sub["status"]
     is_active = status in ("active", "trialing")
 
-    period_end: str | None = None
-    items_data = subscription.get("items", {}).get("data") or []
-    if items_data:
-        ts = items_data[0].get("current_period_end")
-        if ts:
-            period_end = datetime.fromtimestamp(ts, tz=timezone.utc).isoformat()
+    period_end = _extract_period_end(sub)
 
     update = {
-        "stripe_subscription_id": subscription["id"],
+        "stripe_subscription_id": sub_id,
         "subscription_status": status,
         "subscription_plan": "pro" if is_active else "free",
         "current_period_end": period_end,
     }
 
+    log.info(
+        f"Update user: sub_id={sub_id} customer={customer_id} "
+        f"user_id={supabase_user_id} status={status} plan={update['subscription_plan']}"
+    )
+
     query = supabase.table("users").update(update)
     if supabase_user_id:
-        query.eq("id", supabase_user_id).execute()
+        result = query.eq("id", supabase_user_id).execute()
     else:
-        query.eq("stripe_customer_id", customer_id).execute()
+        result = query.eq("stripe_customer_id", customer_id).execute()
+
+    rows_updated = len(result.data) if result.data else 0
+    log.info(f"Update DB: {rows_updated} ligne(s) mise(s) a jour")
+    if rows_updated == 0:
+        log.warning(
+            f"AUCUNE ligne mise a jour. Verifier que l'user existe et que "
+            f"stripe_customer_id={customer_id} est bien present dans users."
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -211,24 +260,38 @@ async def webhook(request: Request, stripe_signature: str | None = Header(defaul
     except ValueError as e:
         raise HTTPException(status_code=400, detail=f"Payload invalide: {e}")
 
+    # On convertit immediatement le StripeObject en dict Python pour
+    # utiliser .get() sans surprise (voir _to_dict plus haut).
+    event_dict = _to_dict(event)
     supabase = _supabase_service()
-    event_type = event["type"]
+    event_type = event_dict["type"]
+    event_id = event_dict.get("id", "?")
+    log.info(f"Webhook recu: type={event_type} id={event_id}")
 
-    if event_type == "checkout.session.completed":
-        session = event["data"]["object"]
-        subscription_id = session.get("subscription")
-        if subscription_id:
-            subscription = stripe.Subscription.retrieve(subscription_id)
-            _update_user_from_subscription(supabase, subscription)
+    try:
+        if event_type == "checkout.session.completed":
+            session = event_dict["data"]["object"]
+            subscription_id = session.get("subscription")
+            if subscription_id:
+                subscription = stripe.Subscription.retrieve(subscription_id)
+                _update_user_from_subscription(supabase, subscription)
+            else:
+                log.warning("checkout.session.completed sans subscription_id (mode one-time?)")
 
-    elif event_type in (
-        "customer.subscription.created",
-        "customer.subscription.updated",
-        "customer.subscription.deleted",
-    ):
-        _update_user_from_subscription(supabase, event["data"]["object"])
+        elif event_type in (
+            "customer.subscription.created",
+            "customer.subscription.updated",
+            "customer.subscription.deleted",
+        ):
+            _update_user_from_subscription(supabase, event_dict["data"]["object"])
 
-    # Les autres events sont ignorés silencieusement
+    except Exception as e:
+        log.error(
+            f"Erreur pendant handling de {event_type} (id={event_id}): {type(e).__name__}: {e}\n"
+            f"{traceback.format_exc()}"
+        )
+        raise HTTPException(status_code=500, detail=f"{type(e).__name__}: {str(e)[:500]}")
+
     return {"received": True, "type": event_type}
 
 

@@ -39,7 +39,7 @@
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
-| ✅ | **Intégration Stripe (web)** *— Service Python `stripe-proxy` (FastAPI 8101) + routes Next.js en mince proxy (checkout + portal). Webhooks envoyés directement au Python. Reste : tester un checkout end-to-end* | **P0** | ✅ Done |
+| 🔄 | **Intégration Stripe (web)** *— Service Python + routes Next.js proxy livrés. Checkout OK, mais webhooks `customer.subscription.created` et `checkout.session.completed` renvoient 500 → l'user ne passe pas en Pro. Logs détaillés ajoutés pour diagnostic, en attente du traceback* | **P0** | 🔄 WIP |
 | ☐ | **Gate freemium IA** *— 3 decks IA/mois en gratuit, compteur + message upgrade* | **P0** | ☐ TODO |
 | ☐ | **Écran comparaison Gratuit vs Pro** *— 2 colonnes, bénéfices clairs, bouton « Non merci » visible* | **P0** | ☐ TODO |
 | 🔄 | **Gestion abonnement** *— Route `/api/stripe/portal` livrée (proxy vers Customer Portal). Reste : bouton « Gérer mon abonnement » dans l'écran Settings* | **P1** | 🔄 WIP |

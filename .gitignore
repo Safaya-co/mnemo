@@ -38,6 +38,11 @@ desktop.ini
 *.swp
 *.swo
 
+# Claude skills : contenu genere depuis .agents/skills/ via skills-lock.json
+# - .agents/skills/ et skills-lock.json sont committes (source de verite)
+# - .claude/skills/ est regenere par le tool skills-lock a chaque install
+.claude/skills/
+
 # Logs
 *.log
 npm-debug.log*

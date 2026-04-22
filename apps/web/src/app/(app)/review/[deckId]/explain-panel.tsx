@@ -6,7 +6,12 @@ import type { Route } from 'next';
 
 type ExplainState =
   | { status: 'loading' }
-  | { status: 'success'; explanation: string }
+  | {
+      status: 'success';
+      explanation: string;
+      sourceText: string | null;
+      sourcePage: number | null;
+    }
   | { status: 'pro_required' }
   | { status: 'error'; message: string };
 
@@ -47,7 +52,12 @@ export function ExplainPanel({
           return;
         }
 
-        setState({ status: 'success', explanation: data.explanation });
+        setState({
+          status: 'success',
+          explanation: data.explanation,
+          sourceText: data.source_text ?? null,
+          sourcePage: data.source_page ?? null,
+        });
       } catch (err) {
         if (cancelled) return;
         setState({
@@ -103,9 +113,25 @@ export function ExplainPanel({
           ) : null}
 
           {state.status === 'success' ? (
-            <p className="whitespace-pre-line text-[15px] leading-relaxed text-gray-800">
-              {state.explanation}
-            </p>
+            <div className="space-y-4">
+              <p className="whitespace-pre-line text-[15px] leading-relaxed text-gray-800">
+                {state.explanation}
+              </p>
+              {state.sourceText ? (
+                <div className="rounded-lg border-l-4 border-indigo-300 bg-indigo-50/60 px-4 py-3">
+                  <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-indigo-700">
+                    <span aria-hidden="true">📖</span>
+                    <span>
+                      Source
+                      {state.sourcePage ? ` · page ${state.sourcePage}` : ''}
+                    </span>
+                  </div>
+                  <p className="whitespace-pre-line text-sm italic leading-relaxed text-gray-700">
+                    « {state.sourceText} »
+                  </p>
+                </div>
+              ) : null}
+            </div>
           ) : null}
 
           {state.status === 'pro_required' ? (

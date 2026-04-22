@@ -21,7 +21,7 @@
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
-| ☐ | **Landing page publique** *— Next.js — SEO, waitlist email, screenshots, CTA* | **P0** | ☐ TODO |
+| ✅ | **Landing page publique** *— Next.js — SEO, waitlist email, screenshots, CTA* | **P0** | ✅ Done |
 | 🔄 | **Bug fixes + polish final** *— Edge cases, crash reports, performance audit* | **P0** | 🔄 WIP |
 | ✅ | **Tests E2E Playwright (web)** *— Auth redirect, smoke tests* | **P1** | ✅ Done |
 | ✅ | **CI GitHub Actions** *— Typecheck, lint, test, Docker build, E2E* | **P0** | ✅ Done |
@@ -33,16 +33,16 @@
 |---|---|---|---|
 | ✅ | **Flow onboarding web** *— Matière → objectif quotidien → date d'examen → deck démo → dashboard* | **P0** | ✅ Done |
 | ✅ | **Deck démo par matière** *— Médecine, Droit, Langues, Sciences — 5 cartes chacun* | **P0** | ✅ Done |
-| ☐ | **Session test sans compte** *— Pattern Duolingo : valeur avant inscription (US-003)* | **P1** | ☐ TODO |
+| ✅ | **Session test sans compte** *— Pattern Duolingo : valeur avant inscription (US-003)* | **P1** | ✅ Done |
 
 ### 💳 Paiement + Freemium
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
-| ☐ | **Intégration Stripe (web)** *— Abonnement Pro 4,99 €/mois, checkout + webhooks* | **P0** | ☐ TODO |
+| ✅ | **Intégration Stripe (web)** *— Service Python `stripe-proxy` (FastAPI 8101) + routes Next.js en mince proxy (checkout + portal). Webhooks envoyés directement au Python. Reste : tester un checkout end-to-end* | **P0** | ✅ Done |
 | ☐ | **Gate freemium IA** *— 3 decks IA/mois en gratuit, compteur + message upgrade* | **P0** | ☐ TODO |
 | ☐ | **Écran comparaison Gratuit vs Pro** *— 2 colonnes, bénéfices clairs, bouton « Non merci » visible* | **P0** | ☐ TODO |
-| ☐ | **Gestion abonnement** *— Statut, prochaine facturation, annulation en 2 taps* | **P1** | ☐ TODO |
+| 🔄 | **Gestion abonnement** *— Route `/api/stripe/portal` livrée (proxy vers Customer Portal). Reste : bouton « Gérer mon abonnement » dans l'écran Settings* | **P1** | 🔄 WIP |
 
 ### 🔔 Anti-abandon
 
@@ -79,27 +79,27 @@
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
-| ☐ | **Bouton « Pourquoi ? » après un Pas su** *— Explication IA de 3-5 lignes grounded dans le cours source* | **P0** | ☐ TODO |
-| ☐ | **Ancrage source** *— Lien vers le passage exact du PDF dont la carte est issue* | **P0** | ☐ TODO |
-| ☐ | **Hypercorrection boost** *— Si l'étudiant était confiant mais s'est trompé → explication renforcée + carte marquée prioritaire* | **P1** | ☐ TODO |
+| ✅ | **Bouton « Pourquoi ? » après un Pas su** *— Explication IA de 3-5 lignes grounded dans le cours source* | **P0** | ✅ Done |
+| ✅ | **Ancrage source** *— Extrait du cours + n° page affichés dans l'ExplainPanel (lien cliquable vers PDF reporté en V2.0 avec le viewer)* | **P0** | ✅ Done |
+| ✅ | **Hypercorrection boost** *— Si l'étudiant était confiant mais s'est trompé → explication renforcée + carte marquée prioritaire* | **P1** | ✅ Done |
 
 ### ⚡ Détection de fatigue cognitive
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
-| ☐ | **Tracking temps de réponse** *— Mesure le temps entre affichage réponse et clic sur bouton* | **P0** | ☐ TODO |
-| ☐ | **Détection de réponses réflexes** *— Si temps < 1s pendant 5+ cartes → alerte douce* | **P0** | ☐ TODO |
-| ☐ | **Suggestion d'arrêt bienveillante** *— « Ta concentration baisse — reprends demain matin ? »* | **P0** | ☐ TODO |
-| ☐ | **Tracking taux Su anormalement élevé** *— Si > 95% Su sur 20+ cartes → suggestion de passer en mode quiz* | **P1** | ☐ TODO |
+| ✅ | **Tracking temps de réponse** *— Mesure le temps entre affichage réponse et clic sur bouton* | **P0** | ✅ Done |
+| ✅ | **Détection de réponses réflexes** *— Si temps < 1s pendant 5+ cartes → alerte douce* | **P0** | ✅ Done |
+| ✅ | **Suggestion d'arrêt bienveillante** *— « Ta concentration baisse — reprends demain matin ? »* | **P0** | ✅ Done |
+| ✅ | **Tracking taux Su anormalement élevé** *— Si > 95% Su sur 20+ cartes → suggestion de passer en mode quiz* | **P1** | ✅ Done |
 
 ### 📊 Améliorations dashboard
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
-| ☐ | **Objectif quotidien configurable** *— Slider 10/20/30/50 cartes, jauge sur l'écran d'accueil* | **P0** | ☐ TODO |
-| ☐ | **Sessions configurables** *— 5 / 15 / 25 min avec estimation du nombre de cartes* | **P1** | ☐ TODO |
-| ☐ | **Résumé post-session enrichi** *— Cartes, % correct, XP, prochaine session recommandée* | **P1** | ☐ TODO |
-| ☐ | **Rétention cible ajustable** *— Slider 80-95%, suggestion par défaut à 85% (Wilson 2019) pour sprints intensifs* | **P1** | ☐ TODO |
+| ✅ | **Objectif quotidien configurable** *— Slider 10/20/30/50 cartes, jauge sur l'écran d'accueil* | **P0** | ✅ Done |
+| ✅ | **Sessions configurables** *— 5 / 15 / 25 min avec estimation du nombre de cartes* | **P1** | ✅ Done |
+| ✅ | **Résumé post-session enrichi** *— Cartes, % correct, XP, prochaine session recommandée* | **P1** | ✅ Done |
+| ✅ | **Rétention cible ajustable** *— Slider 80-95%, suggestion par défaut à 85% (Wilson 2019) pour sprints intensifs* | **P1** | ✅ Done |
 
 ### 🔐 Auth complète
 

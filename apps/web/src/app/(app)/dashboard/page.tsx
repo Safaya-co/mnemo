@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import type { Route } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import { getDecks, getUser, getCards, getReviewHistory, getSessionHistory } from '@mnemo/shared/api';
@@ -10,21 +11,19 @@ import type { Deck, Card } from '@mnemo/shared/types';
 export default async function DashboardPage() {
   const supabase = await createClient();
   const { data: { user: authUser } } = await supabase.auth.getUser();
-  if (!authUser) return null;
+  if (!authUser) redirect('/login');
 
-  let decks, allCards, reviews, sessions, profile;
-  try {
-    [decks, allCards, reviews, sessions, profile] = await Promise.all([
-      getDecks(supabase as never, authUser.id),
-      getCards(supabase as never, authUser.id),
-      getReviewHistory(supabase as never, authUser.id, 500),
-      getSessionHistory(supabase as never, authUser.id, 30),
-      getUser(supabase as never, authUser.id).catch(() => null),
-    ]);
-  } catch {
-    const { redirect } = await import('next/navigation');
-    redirect('/login');
-  }
+  const data = await Promise.all([
+    getDecks(supabase as never, authUser.id),
+    getCards(supabase as never, authUser.id),
+    getReviewHistory(supabase as never, authUser.id, 500),
+    getSessionHistory(supabase as never, authUser.id, 30),
+    getUser(supabase as never, authUser.id).catch(() => null),
+  ]).catch(() => null);
+
+  if (!data) redirect('/login');
+
+  const [decks, allCards, reviews, sessions, profile] = data;
 
   const reviewDates = reviews.map((r) => new Date(r.reviewed_at));
   const streak = calculateStreak(reviewDates);

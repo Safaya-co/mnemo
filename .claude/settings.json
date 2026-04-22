@@ -2,7 +2,37 @@
   "permissions": {
     "allow": [
       "Bash(xargs grep *)",
-      "Bash(curl -s http://localhost:8100/health)"
+      "Bash(curl -s http://localhost:8100/health)",
+      "Bash(curl -s http://localhost:8101/health)",
+      "Bash(stripe *)",
+      "Bash(uvicorn *)",
+      "Bash(git stash *)",
+      "Bash(pnpm --filter @mnemo/web lint)",
+      "Bash(python -m py_compile services/stripe-proxy/main.py)",
+      "Bash(rm stripe-projects *)",
+      "Bash(ln -s ../../.agents/skills/stripe-projects stripe-projects)",
+      "Bash(ln -s ../../.agents/skills/stripe-best-practices stripe-best-practices)",
+      "Bash(ln -s ../../.agents/skills/upgrade-stripe upgrade-stripe)",
+      "Bash(git config *)",
+      "Read(//c/c/Users/regis/OneDrive/Documents/Safaya/Mnemo/.claude/**)",
+      "Bash(cmd.exe //c \"fsutil reparsepoint query .claude\\\\\\\\skills\\\\\\\\stripe-projects\")",
+      "Bash(cmd.exe //c \"dir /A:L .claude\\\\\\\\skills\\\\\\\\\")",
+      "Bash(cmd.exe //c \"dir .claude\\\\\\\\skills\\\\\\\\\")",
+      "Bash(git check-ignore *)",
+      "Read(//c/Users/regis/OneDrive/Documents/Safaya/Mnemo/**)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-next-steps.sh\""
+          }
+        ]
+      }
     ]
   }
 }

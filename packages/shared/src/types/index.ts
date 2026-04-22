@@ -17,3 +17,10 @@ export type {
   GenerateCardsResponse,
 } from './ai';
 export { AI_PROVIDERS } from './ai';
+export type {
+  MockExam,
+  MockExamQuestion,
+  MockExamChoice,
+  MockExamAttempt,
+  MockExamAnswer,
+} from './mock-exam';

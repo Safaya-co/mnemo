@@ -52,7 +52,11 @@ export function ReviewSession({
 }) {
   const router = useRouter();
   const supabase = createClient();
-  const [idx, setIdx] = useState(0);
+  // progressIdx = position du curseur de notation (avance seulement)
+  // viewIdx = carte actuellement affichée (peut reculer dans les cartes déjà notées)
+  const [progressIdx, setProgressIdx] = useState(0);
+  const [viewIdx, setViewIdx] = useState(0);
+  const [ratingsHistory, setRatingsHistory] = useState<Record<string, ReviewRating>>({});
   const [phase, setPhase] = useState<Phase>('front');
   const [stats, setStats] = useState<Stats>({
     reviewed: 0,
@@ -93,19 +97,42 @@ export function ReviewSession({
     }
   }, [sessionId, supabase, userId]);
 
-  const currentCard = cards[idx];
+  const currentCard = cards[viewIdx];
+  const isRevisiting = viewIdx < progressIdx;
 
   const flip = useCallback(() => {
-    if (phase !== 'front') return;
+    if (phase !== 'front' || isRevisiting) return;
     setPhase('back');
     setFlippedAt(Date.now());
     ensureSession();
-  }, [phase, ensureSession]);
+  }, [phase, ensureSession, isRevisiting]);
+
+  const goBack = useCallback(() => {
+    if (viewIdx > 0) {
+      setViewIdx((v) => v - 1);
+      setPhase('back'); // cartes précédentes : toujours afficher front + back
+    }
+  }, [viewIdx]);
+
+  const goForward = useCallback(() => {
+    if (viewIdx < progressIdx) {
+      setViewIdx((v) => v + 1);
+      setPhase('back');
+    }
+  }, [viewIdx, progressIdx]);
+
+  const resumeCurrent = useCallback(() => {
+    setViewIdx(progressIdx);
+    setPhase('front');
+    setWasSure(false);
+    setFlippedAt(null);
+  }, [progressIdx]);
 
   const rate = useCallback(
     async (rating: ReviewRating) => {
-      if (!currentCard || phase !== 'back' || animating) return;
+      if (!currentCard || phase !== 'back' || animating || isRevisiting) return;
       setAnimating(true);
+      setRatingsHistory((h) => ({ ...h, [currentCard.id]: rating }));
 
       const reviewedAt = new Date();
       const responseTimeMs = flippedAt !== null ? Date.now() - flippedAt : null;
@@ -191,7 +218,7 @@ export function ReviewSession({
         setEasyAlert(true);
       }
 
-      const isLast = idx >= cards.length - 1;
+      const isLast = progressIdx >= cards.length - 1;
 
       if (isLast) {
         const sid = await ensureSession();
@@ -214,14 +241,15 @@ export function ReviewSession({
 
       // Animate card out then in
       setTimeout(() => {
-        setIdx((i) => i + 1);
+        setProgressIdx((i) => i + 1);
+        setViewIdx((i) => i + 1);
         setPhase('front');
         setWasSure(false);
         setFlippedAt(null);
         setAnimating(false);
       }, 200);
     },
-    [currentCard, phase, animating, stats, idx, cards.length, supabase, userId, ensureSession, flippedAt, reflexAlert, easyAlert, targetRetention, wasSure],
+    [currentCard, phase, animating, stats, progressIdx, cards.length, supabase, userId, ensureSession, flippedAt, reflexAlert, easyAlert, targetRetention, wasSure, isRevisiting],
   );
 
   if (phase === 'done') {
@@ -382,11 +410,11 @@ export function ReviewSession({
         <div className="flex-1 bg-gray-200 rounded-full h-2">
           <div
             className="bg-indigo-500 rounded-full h-2 transition-all duration-300"
-            style={{ width: `${(idx / cards.length) * 100}%` }}
+            style={{ width: `${(progressIdx / cards.length) * 100}%` }}
           />
         </div>
         <span className="text-gray-500 text-sm whitespace-nowrap">
-          {idx + 1}/{cards.length}
+          {isRevisiting ? `${viewIdx + 1}/${cards.length} (revue)` : `${progressIdx + 1}/${cards.length}`}
         </span>
       </div>
 
@@ -523,59 +551,131 @@ export function ReviewSession({
         </div>
       </div>
 
-      {/* Actions secondaires : J'étais sûr + Pourquoi ? */}
-      {phase === 'back' ? (
-        <div className="flex items-center justify-center gap-5 pb-2">
-          <label className="flex cursor-pointer items-center gap-2 text-xs text-gray-500 hover:text-gray-800 transition-colors">
-            <input
-              type="checkbox"
-              checked={wasSure}
-              onChange={(e) => setWasSure(e.target.checked)}
-              className="h-3.5 w-3.5 accent-indigo-600"
-              disabled={animating}
-            />
-            <span>J&apos;étais sûr de ma réponse</span>
-          </label>
-          <span className="text-gray-300">·</span>
-          <button
-            type="button"
-            onClick={() => setExplainCardId(currentCard.id)}
-            disabled={animating}
-            className="text-xs text-gray-400 hover:text-indigo-600 transition-colors disabled:opacity-40"
-          >
-            💡 Pourquoi ?
-          </button>
-        </div>
-      ) : null}
-      {wasSure && phase === 'back' ? (
-        <p className="mb-2 text-center text-[11px] text-indigo-600">
-          Si tu cliques « Pas su », le tuteur t&apos;expliquera et cette carte reviendra plus tôt.
-        </p>
-      ) : null}
+      {/* Mode revisit : consultation d'une carte déjà notée */}
+      {isRevisiting ? (
+        <>
+          <div className="flex items-center justify-center gap-2 pb-2">
+            <span className="text-xs text-gray-500">Ta réponse :</span>
+            <span
+              className="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full text-white"
+              style={{
+                backgroundColor:
+                  REVIEW_BUTTON_COLORS[ratingsHistory[currentCard.id] ?? 'good'],
+              }}
+            >
+              {ratingsHistory[currentCard.id] === 'again'
+                ? 'Pas su'
+                : ratingsHistory[currentCard.id] === 'hard'
+                  ? 'Hésité'
+                  : 'Su ✓'}
+            </span>
+            <span className="text-[11px] text-gray-400">
+              (FSRS déjà mis à jour — lecture seule)
+            </span>
+          </div>
 
-      {/* Rating buttons */}
-      {phase === 'back' ? (
-        <div className="flex gap-3 px-6 pb-8 max-w-2xl mx-auto w-full">
-          <RatingButton
-            label="Pas su"
-            color={REVIEW_BUTTON_COLORS.again}
-            onClick={() => rate('again')}
-            disabled={animating}
-          />
-          <RatingButton
-            label="Hésité"
-            color={REVIEW_BUTTON_COLORS.hard}
-            onClick={() => rate('hard')}
-            disabled={animating}
-          />
-          <RatingButton
-            label="Su ✓"
-            color={REVIEW_BUTTON_COLORS.good}
-            onClick={() => rate('good')}
-            disabled={animating}
-          />
-        </div>
-      ) : null}
+          <div className="flex gap-3 px-6 pb-8 max-w-2xl mx-auto w-full">
+            <button
+              onClick={goBack}
+              disabled={viewIdx === 0}
+              className="flex-1 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:border-indigo-400 rounded-xl py-3 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              ← Précédente
+            </button>
+            <button
+              onClick={goForward}
+              className="flex-1 text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:border-indigo-400 rounded-xl py-3 transition-colors"
+            >
+              Suivante →
+            </button>
+            <button
+              onClick={resumeCurrent}
+              className="flex-1 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl py-3 transition-colors"
+            >
+              Reprendre ({progressIdx + 1}/{cards.length})
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          {/* Actions secondaires : J'étais sûr + Pourquoi ? */}
+          {phase === 'back' ? (
+            <div className="flex items-center justify-center gap-5 pb-2">
+              <label className="flex cursor-pointer items-center gap-2 text-xs text-gray-500 hover:text-gray-800 transition-colors">
+                <input
+                  type="checkbox"
+                  checked={wasSure}
+                  onChange={(e) => setWasSure(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-indigo-600"
+                  disabled={animating}
+                />
+                <span>J&apos;étais sûr de ma réponse</span>
+              </label>
+              <span className="text-gray-300">·</span>
+              <button
+                type="button"
+                onClick={() => setExplainCardId(currentCard.id)}
+                disabled={animating}
+                className="text-xs text-gray-400 hover:text-indigo-600 transition-colors disabled:opacity-40"
+              >
+                💡 Pourquoi ?
+              </button>
+              {progressIdx > 0 ? (
+                <>
+                  <span className="text-gray-300">·</span>
+                  <button
+                    type="button"
+                    onClick={goBack}
+                    disabled={animating}
+                    className="text-xs text-gray-400 hover:text-indigo-600 transition-colors disabled:opacity-40"
+                  >
+                    ← Revoir précédente
+                  </button>
+                </>
+              ) : null}
+            </div>
+          ) : null}
+          {wasSure && phase === 'back' ? (
+            <p className="mb-2 text-center text-[11px] text-indigo-600">
+              Si tu cliques « Pas su », le tuteur t&apos;expliquera et cette carte reviendra plus tôt.
+            </p>
+          ) : null}
+
+          {/* Rating buttons */}
+          {phase === 'back' ? (
+            <div className="flex gap-3 px-6 pb-8 max-w-2xl mx-auto w-full">
+              <RatingButton
+                label="Pas su"
+                color={REVIEW_BUTTON_COLORS.again}
+                onClick={() => rate('again')}
+                disabled={animating}
+              />
+              <RatingButton
+                label="Hésité"
+                color={REVIEW_BUTTON_COLORS.hard}
+                onClick={() => rate('hard')}
+                disabled={animating}
+              />
+              <RatingButton
+                label="Su ✓"
+                color={REVIEW_BUTTON_COLORS.good}
+                onClick={() => rate('good')}
+                disabled={animating}
+              />
+            </div>
+          ) : phase === 'front' && progressIdx > 0 ? (
+            <div className="flex justify-center pb-8">
+              <button
+                type="button"
+                onClick={goBack}
+                className="text-xs text-gray-400 hover:text-indigo-600 transition-colors"
+              >
+                ← Revoir la carte précédente
+              </button>
+            </div>
+          ) : null}
+        </>
+      )}
 
       {explainCardId ? (
         <ExplainPanel

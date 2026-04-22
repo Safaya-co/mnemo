@@ -7,6 +7,7 @@ export type User = {
   daily_goal: number;
   exam_date: string | null;
   fsrs_params: Record<string, unknown> | null;
+  faculty: string | null;
 };
 
 export type UserInsert = Omit<User, 'id' | 'created_at' | 'streak_count' | 'streak_freeze_available'> & {

@@ -25,7 +25,8 @@
       "Bash(pnpm --filter @mnemo/shared test -- --run cloze)",
       "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8101/health)",
       "Bash(curl -s -X POST http://localhost:8101/portal -H \"Content-Type: application/json\" -d '{\"user_id\":\"94e1569a-8dfd-433f-b125-8e13c05c3039\",\"return_url\":\"http://localhost:3000/settings\"}' -w \"\\\\nHTTP: %{http_code}\\\\n\")",
-      "Bash(curl -s http://localhost:8101/openapi.json)"
+      "Bash(curl -s http://localhost:8101/openapi.json)",
+      "Bash(pnpm --filter @mnemo/shared test)"
     ]
   },
   "hooks": {

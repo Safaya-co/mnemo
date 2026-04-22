@@ -18,6 +18,34 @@
 - 4 tests unitaires ajoutés pour `clozeToQuestionHtml` (nominal, multi, XSS, sans cloze). 44/44 tests passent.
 - Tâches `Rendu cloze dans la liste` + `Blank visuel surligné` passées ✅ Done.
 
+### UX examens : liste par deck + briefing avec confirmation
+- Nouvelle page `/deck/[id]/mock-exams/page.tsx` : liste des examens existants pour ce deck (nb QCM, fac MCC, date, nb tentatives, meilleur score). Actions par ligne : « Voir résultat » (si attempt complétée) + « Lancer / Repasser ».
+- Composant client `GenerateNewExamButton` : bouton explicite pour générer un nouvel examen.
+- `MockExamLauncher` devient un `<Link>` vers `/deck/[id]/mock-exams` (ne génère plus au clic).
+- **Écran briefing obligatoire** : `/mock-exam/[examId]/page.tsx` ne crée plus l'attempt en SSR. Le composant `MockExamSession` a 2 phases (`briefing` / `playing`). En `briefing` : résumé (nb QCM, durée, matières couvertes, règles) + bouton « Commencer l'examen ». Le timer et l'attempt sont créés seulement au clic Commencer (via client Supabase, RLS-protégé).
+- Le bouton « Annuler » du briefing ramène vers la liste des examens du deck (ou `/mock-exams` global).
+
+### Navigation review back-only
+- `review-session.tsx` : séparation `progressIdx` (curseur notation, avance seulement) et `viewIdx` (carte affichée, peut reculer). `isRevisiting = viewIdx < progressIdx`.
+- Boutons "← Revoir précédente" (discret) en mode normal (front ou back) si `progressIdx > 0`.
+- Bloc revisit dédié quand `isRevisiting=true` : affiche la carte en back + badge rating historique (`ratingsHistory: Record<cardId, ReviewRating>`) + ← / → / Reprendre.
+- FSRS strictement préservé : `rate()` refuse si `isRevisiting=true`, impossible de sauter en avant, les appels updateCard/createReview ne se refont pas.
+
+### V2.0 — Axe A (Examens blancs IA calibrés par fac) — 6/7 livrés
+**Livré cette session :**
+- Migration `supabase/migrations/20260422120000_mock_exams.sql` : col `users.faculty` + 4 tables (`mock_exams`, `_questions`, `_attempts`, `_answers`) + RLS complète.
+- `packages/shared/constants/faculties.ts` : 18 facs PASS françaises avec règle MCC (`all-or-nothing` / `partial-no-penalty` / `partial-with-penalty`).
+- `packages/shared/utils/mock-exam-scoring.ts` : logique de scoring pure + 12 tests unit.
+- `services/gemini-proxy/main.py` : endpoint `/generate-mock-exam` avec structured output (5 items A-E, subject, explanation).
+- Routes API Next : `/api/mock-exams/generate` (gate Pro, appelle proxy Python), `/api/mock-exams/[examId]/submit` (calcule score selon MCC, insère answers).
+- Pages : `/mock-exam/[examId]` (session chronométrée), `/mock-exam/[examId]/result?attempt=...` (score + correction), `/mock-exams` (historique).
+- UI : `MockExamLauncher` dans page deck (3 états : non-Pro → link pricing, no-faculty → link settings, OK → bouton violet), `FacultySetting` dans Settings.
+- Tests : 57/57 passent (12 nouveaux pour scoring MCC).
+
+**⚠️ Action requise user** : relancer le service `gemini-proxy` (port 8100) pour charger le nouvel endpoint `/generate-mock-exam`.
+
+**Reste Axe A :** Mode annales commentées (P1, ☐ TODO) — scope distinct, reporté.
+
 ### Fix hydration mismatch `isClozeText`
 - Symptôme : React hydration error sur `card-item.tsx:144`, SSR rendait le blank HTML mais client rendait le texte brut `{{c1::...}}` (ou l'inverse).
 - Cause : `CLOZE_REGEX` avec flag `g` → `.test()` maintient `lastIndex` entre appels → résultat alterné true/false sur le même texte. Voir `memories/pitfalls.md`.

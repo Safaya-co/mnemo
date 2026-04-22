@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { getDeckById, getCardsByDeck, getDecks } from '@mnemo/shared/api';
+import { getDeckById, getCardsByDeck, getDecks, getUser } from '@mnemo/shared/api';
 import { getNextReviewDate } from '@mnemo/shared/fsrs';
 import { NewCardForm } from './new-card-form';
 import { CardsList } from './cards-list';
 import { GenerateCardsForm } from './generate-cards-form';
 import { VerifyAllButton } from './verify-all-button';
 import { ReviewLauncher } from './review-launcher';
+import { MockExamLauncher } from './mock-exam-launcher';
 
 export default async function DeckPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -16,13 +17,18 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [deck, cards, allDecks] = await Promise.all([
+  const [deck, cards, allDecks, profile, isProRes] = await Promise.all([
     getDeckById(supabase as never, id),
     getCardsByDeck(supabase as never, id),
     user ? getDecks(supabase as never, user.id) : Promise.resolve([]),
+    user ? getUser(supabase as never, user.id).catch(() => null) : Promise.resolve(null),
+    user ? supabase.rpc('is_pro_user', { p_user_id: user.id }) : Promise.resolve({ data: null }),
   ]);
 
   if (!deck) notFound();
+
+  const isPro = Boolean(isProRes.data);
+  const hasFaculty = Boolean(profile?.faculty);
 
   const otherDecks = allDecks
     .filter((d) => d.id !== id)
@@ -53,7 +59,15 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
           <p className="text-gray-400 text-xs mt-1">{cards.length} carte{cards.length !== 1 ? 's' : ''}</p>
         </div>
         {cards.length > 0 ? (
-          <ReviewLauncher deckId={id} dueCount={dueCount} />
+          <div className="flex items-start gap-2">
+            <MockExamLauncher
+              deckId={id}
+              cardCount={cards.length}
+              isPro={isPro}
+              hasFaculty={hasFaculty}
+            />
+            <ReviewLauncher deckId={id} dueCount={dueCount} />
+          </div>
         ) : null}
       </div>
 

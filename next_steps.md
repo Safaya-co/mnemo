@@ -44,6 +44,12 @@
 | ✅ | **Écran comparaison Gratuit vs Pro** *— Page `/pricing` : 2 colonnes 0€/4.99€ avec CTA, bullets features, tableau comparatif détaillé 14 lignes, bouton « Non merci, je préfère rester gratuit » visible, footer Stripe/remboursement 30j* | **P0** | ✅ Done |
 | ✅ | **Gestion abonnement** *— Nouveau composant `SubscriptionSection` dans Settings : badge Pro actif + bouton « Gérer mon abonnement » qui POST `/api/stripe/portal` puis redirige vers Customer Portal. Pour Free : badge Gratuit + CTA `/pricing`* | **P1** | ✅ Done |
 
+### 🔙 Navigation session review (UX)
+
+| | Tâche | Priorité | Statut |
+|---|---|---|---|
+| ✅ | **Retour en arrière pendant la review** *— Navigation vers cartes déjà notées en lecture seule (front+back affichés + badge rating). Boutons ← / → / « Reprendre ». Impossible de sauter des cartes non notées. FSRS pas re-déclenché (intégrité préservée)* | **P1** | ✅ Done |
+
 ### 📇 Gestion des cartes (cloze + bulk)
 
 | | Tâche | Priorité | Statut |
@@ -132,13 +138,13 @@
 
 | | Tâche | Priorité | Statut |
 |---|---|---|---|
-| ☐ | **Sélection de la fac** *— L'étudiant choisit sa fac (Paris Cité, Sorbonne, Lyon, etc.) — stocké dans le profil* | **P0** | ☐ TODO |
-| ☐ | **Génération QCM IA** *— QCM à 5 items (A-E) générés par Gemini depuis les decks de l'étudiant* | **P0** | ☐ TODO |
-| ☐ | **Calibrage MCC par fac** *— Barème de notation spécifique (tout ou rien, points partiels, pénalités)* | **P0** | ☐ TODO |
-| ☐ | **Mode examen chronométré** *— Timer 1-1.5 min/QCM, pas de retour en arrière, conditions réelles* | **P0** | ☐ TODO |
-| ☐ | **Analyse post-examen par UE** *— Score par matière + identification des lacunes + ajustement automatique du planning SRS* | **P0** | ☐ TODO |
-| ☐ | **Historique d'examens blancs** *— Progression visible sur plusieurs examens blancs* | **P1** | ☐ TODO |
-| ☐ | **Mode annales commentées** *— Upload annales PDF → IA identifie thèmes récurrents → cartes ciblées automatiquement* | **P1** | ☐ TODO |
+| ✅ | **Sélection de la fac** *— Migration `20260422120000_mock_exams.sql` (col `users.faculty` + tables `mock_exams`/`_questions`/`_attempts`/`_answers` + RLS). Liste `FACULTIES` (18 facs PASS françaises + Autre) dans `packages/shared/constants/faculties.ts` avec règle MCC par fac. Composant `FacultySetting` dans Settings.* | **P0** | ✅ Done |
+| ✅ | **Génération QCM IA** *— Nouvel endpoint `/generate-mock-exam` dans `services/gemini-proxy` (structured output 5 items A-E, multi-correct). Route Next `/api/mock-exams/generate` gate Pro, concat les cartes du deck comme source, insère exam + questions* | **P0** | ✅ Done |
+| ✅ | **Calibrage MCC par fac** *— 3 règles dans `packages/shared/constants/faculties.ts` : `all-or-nothing` / `partial-no-penalty` / `partial-with-penalty`. Fonction `scoreQuestion` + `scoreExam` dans `packages/shared/utils/mock-exam-scoring.ts` (12 tests unit)* | **P0** | ✅ Done |
+| ✅ | **Mode examen chronométré** *— Composant `MockExamSession` : timer global avec auto-submit à 0, 1 QCM par écran, multi-select A-E, bouton « Question suivante » sans retour, bouton « Terminer » à la dernière* | **P0** | ✅ Done |
+| ✅ | **Analyse post-examen par UE** *— Page `/mock-exam/[examId]/result?attempt=...` : score global coloré, bars chart par matière, correction détaillée (tes réponses / bonnes / explication IA)* | **P0** | ✅ Done |
+| ✅ | **Historique d'examens blancs** *— Page `/mock-exams` : liste des examens avec meilleur score + nb tentatives, boutons « Voir résultat » / « Repasser »* | **P1** | ✅ Done |
+| ☐ | **Mode annales commentées** *— Upload annales PDF → IA identifie thèmes récurrents → cartes ciblées automatiquement. Reporté (scope distinct, nécessite parser PDF annales)* | **P1** | ☐ TODO |
 
 ### 🎯 Mnemo Coach — Planning adaptatif
 

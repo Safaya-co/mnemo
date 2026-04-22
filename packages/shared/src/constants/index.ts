@@ -32,3 +32,12 @@ export const REVIEW_BUTTON_COLORS = {
   hard: '#F97316',  // orange
   good: '#22C55E',  // vert
 } as const;
+
+export { FACULTIES, getFacultyById } from './faculties';
+export type { Faculty, FacultyScoring } from './faculties';
+
+// Défauts examens blancs
+export const MOCK_EXAM_DEFAULTS = {
+  QUESTION_COUNT: 20,
+  TIME_PER_QUESTION_SECONDS: 90, // 1.5 min/QCM
+} as const;

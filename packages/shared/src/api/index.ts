@@ -22,3 +22,9 @@ export {
   verifyAICardsBatch,
 } from './ai';
 export type { AICardsUsage } from './ai';
+export {
+  getMockExam,
+  listMockExams,
+  createMockExamAttempt,
+  getMockExamAttempt,
+} from './mock-exams';

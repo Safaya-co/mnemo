@@ -8,6 +8,7 @@ import { ApiKeysManager } from './api-keys-manager';
 import { DailyGoalSetting } from './daily-goal-setting';
 import { RetentionSetting } from './retention-setting';
 import { SubscriptionSection } from './subscription-section';
+import { FacultySetting } from './faculty-setting';
 
 export default async function SettingsPage() {
   const supabase = await createClient();
@@ -46,6 +47,14 @@ export default async function SettingsPage() {
           Gérer ton plan, la carte de paiement et les factures via le portail Stripe.
         </p>
         <SubscriptionSection isPro={isPro} />
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold mb-2">Faculté</h2>
+        <p className="text-sm text-gray-500 mb-5">
+          Ta fac détermine le barème des examens blancs générés (MCC spécifique par fac).
+        </p>
+        <FacultySetting userId={user.id} initialFaculty={profile?.faculty ?? null} />
       </section>
 
       <section>
